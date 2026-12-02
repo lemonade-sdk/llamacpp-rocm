@@ -1,25 +1,25 @@
 {
   "schema_version": 1,
   "kind": "qualification_record",
-  "generated_at": "2026-12-01T14:14:57Z",
+  "generated_at": "2026-12-02T14:09:21Z",
   "build": {
-    "build_id": "llama-windows-rocm-gfx1151-x64.zip@46652720506",
-    "artifact": "llama-b1394-windows-rocm-gfx1151-x64.zip",
+    "build_id": "llama-windows-rocm-gfx1151-x64.zip@46887724183",
+    "artifact": "llama-b1395-windows-rocm-gfx1151-x64.zip",
     "os": "windows",
     "gfx_family": "gfx1151",
     "gpu_targets": [
       "gfx1151"
     ],
-    "rocm_version": "10.3.0a20261201",
-    "upstream_sha": "441d0459869d534e94919e61c2193b4b7e8ef4a4",
-    "release_tag": "b1394",
+    "rocm_version": "10.3.0a20261202",
+    "upstream_sha": "0df40737cdbfc607aab2f21a5b75eec6d36be656",
+    "release_tag": "b1395",
     "hardware_validated": true,
     "hardware_gfx_target": "gfx1151",
-    "run_id": "46652720506",
+    "run_id": "46887724183",
     "run_attempt": "1",
     "runner_env": {
       "platform": "Windows-11-10.0.26200-SP0",
-      "machine_name": "X2-LA03-S02-D05",
+      "machine_name": "X2-LA03-S02-D01",
       "python": "3.12.10",
       "foreign_rocm_env_removed": {
         "HIP_PATH": "C:\\ROCm\\10.1.0\\Lib\\site-packages\\_rocm_sdk_devel"
@@ -66,12 +66,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 31,
+          "duration_ms": 16,
           "error": null,
           "details": {
             "missing": [],
             "files": 348,
-            "bytes": 445095767
+            "bytes": 449005310
           }
         },
         {
@@ -87,7 +87,7 @@
             "exists": true,
             "targets": 1,
             "min_bytes": 16777216,
-            "bytes": 83108352
+            "bytes": 86771200
           }
         },
         {
@@ -96,11 +96,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1171,
+          "duration_ms": 1202,
           "error": null,
           "details": {
             "binary": "ggml-hip.dll",
-            "bytes_scanned": 83108352,
+            "bytes_scanned": 86771200,
             "bundle_magic_count": 143,
             "expected_count": 1,
             "present_count": 1,
@@ -124,7 +124,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 171,
+          "duration_ms": 172,
           "error": null,
           "details": {
             "binaries_scanned": 73,
@@ -230,17 +230,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 78,
+          "duration_ms": 62,
           "error": null,
           "details": {
-            "archive_upstream_sha": "441d0459869d534e94919e61c2193b4b7e8ef4a4",
-            "expected_upstream_sha": "441d0459869d534e94919e61c2193b4b7e8ef4a4",
-            "archive_rocm_version": "10.3.0a20261201",
-            "expected_rocm_version": "10.3.0a20261201",
+            "archive_upstream_sha": "0df40737cdbfc607aab2f21a5b75eec6d36be656",
+            "expected_upstream_sha": "0df40737cdbfc607aab2f21a5b75eec6d36be656",
+            "archive_rocm_version": "10.3.0a20261202",
+            "expected_rocm_version": "10.3.0a20261202",
             "version_returncode": 0,
-            "version_output": "version: 1.1.0-dev (build 12900, commit 441d04598)\nbuilt with Clang 24.0.0 for Windows",
-            "binary_commit": "441d04598",
-            "binary_build_number": 12900,
+            "version_output": "version: 1.1.0-dev (build 12939, commit 0df40737c)\nbuilt with Clang 24.0.0 for Windows",
+            "binary_commit": "0df40737c",
+            "binary_build_number": 12939,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -254,13 +254,13 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 127,
+          "duration_ms": 189,
           "error": null,
           "details": {
-            "expected_sha256": "2195b0842ba9cee5719db4ce7516a487664ebbfb06ba7da456ac9fb7008b2131",
-            "expected_bytes": 198038202,
-            "sha256": "2195b0842ba9cee5719db4ce7516a487664ebbfb06ba7da456ac9fb7008b2131",
-            "bytes": 198038202,
+            "expected_sha256": "b51aaeb49ab34cb84a926ee69892db429d4c0fa713ae3e7900524373936d379e",
+            "expected_bytes": 199409706,
+            "sha256": "b51aaeb49ab34cb84a926ee69892db429d4c0fa713ae3e7900524373936d379e",
+            "bytes": 199409706,
             "entries": 355,
             "missing": [],
             "not_executable": []
@@ -371,7 +371,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 641,
+          "duration_ms": 639,
           "error": null,
           "details": {
             "finish_reason": "stop",
@@ -388,7 +388,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": false,
-          "duration_ms": 592,
+          "duration_ms": 578,
           "error": null,
           "details": {
             "prompt": "What is 2 + 2?",
@@ -422,7 +422,7 @@
           "duration_ms": 0,
           "error": null,
           "details": {
-            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-1_fia5xh\\x",
+            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-033y01ol\\x",
             "modules_loaded": 63,
             "rocm_libraries_loaded": [
               "amd_comgr.dll",
@@ -457,14 +457,14 @@
     ]
   },
   "versions": {
-    "rocm_nightly": "10.3.0a20261201",
-    "llamacpp_commit": "441d0459869d534e94919e61c2193b4b7e8ef4a4",
-    "binary_reports_commit": "441d04598",
-    "binary_reports_build": 12900
+    "rocm_nightly": "10.3.0a20261202",
+    "llamacpp_commit": "0df40737cdbfc607aab2f21a5b75eec6d36be656",
+    "binary_reports_commit": "0df40737c",
+    "binary_reports_build": 12939
   },
   "bundle": {
     "files": 348,
-    "bytes": 445095767,
+    "bytes": 449005310,
     "manifest": [
       [
         "LICENSE",
@@ -476,7 +476,7 @@
       ],
       [
         "amdhip64_7.dll",
-        17495552
+        17558528
       ],
       [
         "ggml-base.dll",
@@ -484,11 +484,11 @@
       ],
       [
         "ggml-cpu.dll",
-        955392
+        955904
       ],
       [
         "ggml-hip.dll",
-        83108352
+        86771200
       ],
       [
         "ggml-rpc-server.exe",
@@ -496,7 +496,7 @@
       ],
       [
         "ggml-rpc.dll",
-        265728
+        276480
       ],
       [
         "ggml.dll",
@@ -512,7 +512,7 @@
       ],
       [
         "libtensilelite-host.dll",
-        4881408
+        4883456
       ],
       [
         "llama-batched-bench-impl.dll",
@@ -544,7 +544,7 @@
       ],
       [
         "llama-common.dll",
-        9318400
+        9342976
       ],
       [
         "llama-completion-impl.dll",
@@ -700,7 +700,7 @@
       ],
       [
         "llama-server-impl.dll",
-        10155520
+        10289152
       ],
       [
         "llama-server.exe",
@@ -736,7 +736,7 @@
       ],
       [
         "llama.dll",
-        4517376
+        4535808
       ],
       [
         "llama.exe",
@@ -784,7 +784,7 @@
       ],
       [
         ".kpack/rocalution_lib_gfx1151.kpack",
-        1031982
+        1025970
       ],
       [
         ".kpack/solver_lib_gfx1151.kpack",
@@ -792,7 +792,7 @@
       ],
       [
         ".kpack/sparse_lib_gfx1151.kpack",
-        16668122
+        16667901
       ],
       [
         "hipblaslt/library/gfx1151/Kernels.so-000-gfx1151.hsaco",
