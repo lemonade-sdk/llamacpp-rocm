@@ -6,13 +6,9 @@ Every tier emits a JSON *fragment* with an identical schema; `aggregate.py`
 merges the fragments for one archive into a single qualification record that is
 attached to the GitHub release.
 
-Adapted from lemonade-sdk/llama.cpp (.github/qualify-rocm/report.py). The schema
-is the same shape so the two repositories' records read alike; the build
-metadata differs because this repository publishes one archive per GPU family
-with ROCm bundled inside, rather than one archive per ROCm version.
-
-  - Every test has a stable `id` ("T0.3", "T1.2") that never changes meaning.
-    An id is never reused for a different check, here or in llama.cpp.
+  - Every test has an `id` ("T0.3", "T1.2"). Ids are numbered in the order the
+    checks run; renumbering changes what an existing id means, so it comes
+    with a SCHEMA_VERSION bump.
   - `status` is always one of the STATUS_* values below.
   - Numbers live under `details` as numbers, never strings.
   - `gating` says whether a FAIL blocks the release.
@@ -29,7 +25,7 @@ import sys
 import time
 import traceback
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 STATUS_PASS = "pass"
 STATUS_FAIL = "fail"
@@ -162,6 +158,10 @@ class TierReport:
         duration_ms = int((time.monotonic() - start) * 1000)
         return self.add(test_id, name, status, gating=gating,
                         duration_ms=duration_ms, error=error, details=details)
+
+    def status_of(self, test_id):
+        """Status of a recorded test, or None if it was not recorded."""
+        return next((t["status"] for t in self.tests if t["id"] == test_id), None)
 
     def counts(self):
         out = {STATUS_PASS: 0, STATUS_FAIL: 0, STATUS_WARN: 0, STATUS_SKIP: 0,

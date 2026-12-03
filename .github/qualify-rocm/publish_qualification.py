@@ -8,16 +8,23 @@ Reads the records `aggregate.py` wrote (one qualification-<archive>.json per arc
   reports/<build_id>.json            the full record, for drill-down
   latest/<os>-rocm-<family>.json     the newest full record for that archive
 
-build_id is "<run_id>-<os>-rocm-<gfx_family>".
-Publishing the same run again (a re-run) replaces its rows and files rather than duplicating them, so this script is safe to run any number of times.
+build_id is "<run_id>-<os>-rocm-<gfx_family>", or "<run_id>.<attempt>-<os>-rocm-<gfx_family>" for a re-run that built something else than the rows already published for that run.
+Publishing the same run again (a re-run) replaces its rows and files rather than duplicating them, so this script is safe to run any number of times -- except that a re-run never replaces a row that shipped a release, or a row built from a different llama.cpp commit or ROCm nightly; it adds rows of its own instead.
 
 Every archive the run was meant to build gets a row.
 An archive with no record (its build failed / no check ever reported on it) gets a placeholder row and a placeholder report saying so. Therefore, a failing build shows up in the feed instead of silently leaving a gap.
 
 A test the record does not contain is reported as either:
-  - "not_applicable": it is never run for this archive -- Tier 1 on every family except gfx1151 (the one family with test hardware), and T0.11 on a run that created no release; or
+  - "not_applicable": it is never run for this archive -- Tier 1 on every family except gfx1151 (the one family with test hardware), and the final archive check on a run that created no release; or
   - "missing": it should have run and did not.
 Neither is folded into "failed"; `qualified` is the verdict.
+
+A feed written by an older schema_version is not mixed with this one: the first publish starts a fresh index.json, reports/ and latest/.
+The old files stay in the branch's git history.
+
+index.json also carries a top-level "last_check": what the most recent run decided.
+Every run that publishes builds its archives, so its status is always "built".
+Every row also says "already_published": false, because a release is created in one step under a tag no earlier run used.
 
 The contract this writes is FEED.md, copied to the branch as SCHEMA.md.
 
@@ -34,27 +41,28 @@ import glob
 import json
 import os
 import re
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import aggregate  # noqa: E402
 import families  # noqa: E402
 import report  # noqa: E402
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Every test the suite runs, in the order the README lists them.
 # A test absent from a record shows up as "missing", so the dashboard always has the same columns to draw.
 # A test id not listed here is still published, never dropped.
 TIER_TESTS = {
-    "tier0": ["T0.1", "T0.2", "T0.3", "T0.5", "T0.6", "T0.7",
-              "T0.8", "T0.9", "T0.11", "T0.13"],
-    "tier1": ["T1.1", "T1.2", "T1.3", "T1.4", "T1.5", "T1.6"],
+    "tier0": ["T0.1", "T0.2", "T0.3", "T0.4", "T0.5", "T0.6", "T0.7",
+              "T0.8", "T0.9", "T0.10"],
+    "tier1": ["T1.1", "T1.2", "T1.3", "T1.4", "T1.5", "T1.6", "T1.7"],
 }
 
 STATUS_MISSING = "missing"
 STATUS_NOT_APPLICABLE = "not_applicable"
-FINAL_CHECK = "T0.11"
 
 # build_result is GitHub's conclusion for the archive's build job, in the feed's own vocabulary.
 # Any other conclusion (failure, timed_out, startup_failure, ...) is "fail".
@@ -139,12 +147,15 @@ def load_build_results(jobs_file):
     return results
 
 
-def make_build_id(run_id, os_name, family):
+def make_build_id(run_id, os_name, family, attempt=None):
+    """"<run_id>-<os>-rocm-<family>", or "<run_id>.<attempt>-..." for a re-run that
+    built something else than the rows already published for that run."""
     if not (run_id and os_name and family):
         raise SystemExit(
             f"::error::cannot form a build_id from run_id={run_id!r} os={os_name!r} "
             f"gfx_family={family!r}")
-    build_id = f"{run_id}-{os_name}-rocm-{family}"
+    run = f"{run_id}.{attempt}" if attempt else str(run_id)
+    build_id = f"{run}-{os_name}-rocm-{family}"
     if not _SAFE_ID.match(build_id):
         raise SystemExit(f"::error::refusing unsafe build_id {build_id!r}")
     return build_id
@@ -159,9 +170,8 @@ def tier_applies(record, tier):
 
 def tier_status(record, tier):
     """pass | warn | fail for a tier that reported, otherwise missing or not_applicable."""
-    reported = record.get("tiers", {}).get(tier)
-    if reported:
-        return reported.get("status")
+    if aggregate.tier_reported(record, tier):
+        return record["tiers"][tier].get("status")
     return STATUS_MISSING if tier_applies(record, tier) else STATUS_NOT_APPLICABLE
 
 
@@ -169,8 +179,8 @@ def absent_status(record, tier, test_id):
     """What a test the record does not contain is reported as."""
     if not tier_applies(record, tier):
         return STATUS_NOT_APPLICABLE
-    # T0.11 only runs in the release job, which assigns the release tag.
-    if test_id == FINAL_CHECK and not record.get("build", {}).get("release_tag"):
+    # The final archive check only runs in the release job, which assigns the release tag.
+    if test_id == aggregate.FINAL_CHECK and not record.get("build", {}).get("release_tag"):
         return STATUS_NOT_APPLICABLE
     return STATUS_MISSING
 
@@ -271,7 +281,7 @@ def build_entry(record, build_id, build_result, published, run_url, event, run_a
         },
         "generated_at": record.get("generated_at"),
         "run_id": build.get("run_id"),
-        # The attempt that published this row, the same for every row of the run.
+        # The attempt that published this row, the same for every row of the attempt.
         "run_attempt": run_attempt if run_attempt is not None else _int(build.get("run_attempt")),
         "run_url": run_url,
         "event": event,
@@ -287,6 +297,7 @@ def build_entry(record, build_id, build_result, published, run_url, event, run_a
         },
         "qualified": bool(record.get("qualified")),
         "published": published,
+        "already_published": False,
         "overall": record.get("overall"),
         "tier0": tier_status(record, "tier0"),
         "tier1": tier_status(record, "tier1"),
@@ -301,6 +312,28 @@ def write_json(path, data):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=2)
         handle.write("\n")
+
+
+def start_fresh_if_older(data_dir):
+    """Drop a feed written by an older schema_version instead of mixing rows of two shapes.
+    Refuse a newer one: an old commit (a re-run, a late job) must not rewrite it."""
+    index_path = os.path.join(data_dir, "index.json")
+    if not os.path.exists(index_path):
+        return
+    with open(index_path, encoding="utf-8") as handle:
+        version = json.load(handle).get("schema_version")
+    number = _int(version) or 0
+    if number > SCHEMA_VERSION:
+        raise SystemExit(f"::error::The feed holds schema_version {version}, newer than this "
+                         f"publisher's {SCHEMA_VERSION}; not publishing. Start a new run "
+                         "instead of re-running an old one.")
+    if number == SCHEMA_VERSION:
+        return
+    print(f"The feed holds schema_version {version}; starting a fresh schema_version "
+          f"{SCHEMA_VERSION} feed. The old files stay in the branch's git history.")
+    os.remove(index_path)
+    for folder in ("reports", "latest"):
+        shutil.rmtree(os.path.join(data_dir, folder), ignore_errors=True)
 
 
 def _run_order(run_id):
@@ -328,14 +361,51 @@ def update_latest(path, record):
     return True
 
 
-def upsert_index(index_path, repo, entries):
-    """Replace-or-append each entry by build_id, newest first."""
+def read_index(index_path):
     if os.path.exists(index_path):
         with open(index_path, encoding="utf-8") as handle:
-            index = json.load(handle)
-    else:
-        index = {}
+            return json.load(handle)
+    return {}
 
+
+def latest_attempt_row(builds, run_id, os_name, family):
+    """The row the most recent earlier attempt of this run published for this archive."""
+    rows = [b for b in builds if str(b.get("run_id")) == str(run_id)
+            and b.get("os") == os_name and b.get("gfx_family") == family]
+    return max(rows, key=lambda b: _int(b.get("run_attempt")) or 0, default=None)
+
+
+def is_other_build(previous, entry):
+    """Whether an earlier attempt's row describes something this attempt must not replace.
+
+    "Re-run all jobs" pins llama.cpp and ROCm again, so it can build different
+    archives under the same run_id, and it can create a new release. A row that
+    shipped a release always stays: it describes what users download.
+    """
+    if previous.get("published") and previous.get("tag") != entry["tag"]:
+        return True
+    return ((previous.get("upstream_sha"), previous.get("rocm_version"))
+            != (entry["upstream_sha"], entry["rocm_version"]))
+
+
+def last_check(args, run_attempt, tag):
+    """What the most recent run decided, for the dashboard."""
+    run_url = (f"{args.server_url}/{args.repo}/actions/runs/{args.run_id}"
+               if args.repo and args.run_id else None)
+    return {
+        "status": "built",
+        "tag": tag,
+        "upstream_sha": args.upstream_sha or None,
+        "run_id": args.run_id,
+        "run_attempt": run_attempt,
+        "run_url": run_url,
+        "event": args.event,
+        "checked_at": report.now_iso(),
+    }
+
+
+def upsert_index(index, repo, entries, check):
+    """Replace-or-append each entry by build_id, newest first."""
     replaced = {entry["build_id"] for entry in entries}
     builds = [b for b in index.get("builds", []) if b.get("build_id") not in replaced]
     builds.extend(entries)
@@ -343,10 +413,17 @@ def upsert_index(index_path, repo, entries):
     builds.sort(key=lambda b: b.get("build_id") or "")
     builds.sort(key=lambda b: _run_order(b.get("run_id")), reverse=True)
 
+    # Like latest/, last_check never moves back to an older run: re-running an
+    # old run must not make the dashboard report it as the newest decision.
+    previous = index.get("last_check")
+    if previous and _run_order(previous.get("run_id")) > _run_order(check.get("run_id")):
+        print(f"last_check kept: it already holds newer run {previous.get('run_id')}")
+        check = previous
     return {
         "schema_version": SCHEMA_VERSION,
         "repo": repo or index.get("repo"),
         "updated_at": max((b.get("generated_at") or "" for b in builds), default="") or None,
+        "last_check": check,
         "builds": builds,
     }
 
@@ -396,37 +473,49 @@ def main():
     run_time = max((r.get("generated_at") or "" for r in records), default="") or report.now_iso()
 
     covered = set()
-    items = []  # (record, build_id, is_placeholder)
+    items = []  # (record, is_placeholder)
     for record in records:
         build = record.get("build", {})
-        key = (build.get("os"), build.get("gfx_family"))
-        covered.add(key)
-        build_id = make_build_id(build.get("run_id") or args.run_id, *key)
-        items.append((record, build_id, False))
+        covered.add((build.get("os"), build.get("gfx_family")))
+        items.append((record, False))
     for os_name, family in expected:
         if (os_name, family) in covered:
             continue
         build_result = build_results.get((os_name, family), BUILD_UNKNOWN)
-        record = make_placeholder(os_name, family, build_result, args.run_id, run_attempt,
-                                  args.rocm_version, args.upstream_sha, run_time)
-        items.append((record, make_build_id(args.run_id, os_name, family), True))
+        items.append((make_placeholder(os_name, family, build_result, args.run_id, run_attempt,
+                                       args.rocm_version, args.upstream_sha, run_time), True))
 
     if not items:
         raise SystemExit(f"::error::no qualification records in {args.records_dir} and no "
                          "expected archives; nothing to publish")
 
+    start_fresh_if_older(args.data_dir)
     os.makedirs(os.path.join(args.data_dir, "reports"), exist_ok=True)
     os.makedirs(os.path.join(args.data_dir, "latest"), exist_ok=True)
+    index_path = os.path.join(args.data_dir, "index.json")
+    index = read_index(index_path)
 
     entries = []
-    for record, build_id, is_placeholder in items:
+    for record, is_placeholder in items:
         build = record["build"]
-        run_url = (f"{args.server_url}/{args.repo}/actions/runs/{build.get('run_id') or args.run_id}"
-                   if args.repo else None)
-        build_result = build_results.get((build.get("os"), build.get("gfx_family")), BUILD_UNKNOWN)
+        run_id = build.get("run_id") or args.run_id
+        key = (build.get("os"), build.get("gfx_family"))
+        build_id = make_build_id(run_id, *key)
+        run_url = f"{args.server_url}/{args.repo}/actions/runs/{run_id}" if args.repo else None
+        build_result = build_results.get(key, BUILD_UNKNOWN)
         entry = build_entry(record, build_id, build_result, published and not is_placeholder,
                             run_url, args.event, run_attempt,
                             args.rocm_newest_nightly, sorted(families.split_targets(args.rocm_held_back_by)))
+
+        previous = latest_attempt_row(index.get("builds", []), run_id, *key)
+        if previous and run_attempt:
+            if is_other_build(previous, entry):
+                build_id = make_build_id(run_id, *key, run_attempt)
+                print(f"{build_id}: attempt {run_attempt} built or shipped something else than "
+                      f"the row {previous.get('build_id')} describes; published as separate rows")
+            else:
+                build_id = previous.get("build_id") or build_id
+            entry.update(build_id=build_id, report_url=f"reports/{build_id}.json")
         entries.append(entry)
 
         write_json(os.path.join(args.data_dir, "reports", f"{build_id}.json"), record)
@@ -441,8 +530,8 @@ def main():
               f"{' (placeholder: ' + ', '.join(entry['blocked_by']) + ')' if is_placeholder else ''}"
               f"{'' if moved else ' (latest/ kept: it already holds a newer run)'}")
 
-    index_path = os.path.join(args.data_dir, "index.json")
-    index = upsert_index(index_path, args.repo, entries)
+    tag = next((e["tag"] for e in entries if e["published"]), None)
+    index = upsert_index(index, args.repo, entries, last_check(args, run_attempt, tag))
     write_json(index_path, index)
     print(f"Published {len(entries)} row(s); {len(index['builds'])} build(s) in the index")
 

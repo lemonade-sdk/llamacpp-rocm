@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-T0.11 -- the archive about to be published is the archive that was tested.
+T0.10 -- final archive integrity: the archive about to be published is the
+archive that was tested.
 
 Runs in the release job, which is the only place this can be answered. For
 every archive a build job recorded, it:
@@ -94,7 +95,7 @@ def check_archive(path, info):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="T0.11: the published archive is the tested one")
+    parser = argparse.ArgumentParser(description="T0.10: final archive integrity")
     parser.add_argument("--meta-dir", required=True)
     parser.add_argument("--artifacts-dir", required=True)
     parser.add_argument("--release-dir", required=True)
@@ -128,8 +129,8 @@ def main():
             run_id=args.run_id,
             run_attempt=args.run_attempt,
         ))
-        print(f"::group::T0.11 -- {name}")
-        tier.run("T0.11", "published archive is the tested archive",
+        print(f"::group::T0.10 -- {name}")
+        tier.run("T0.10", "final archive integrity",
                  lambda: check_archive(source, info))
         tier.write(os.path.join(args.fragments_dir, f"tier0-final-{os_name}-{family}.json"))
         tier.print_summary()

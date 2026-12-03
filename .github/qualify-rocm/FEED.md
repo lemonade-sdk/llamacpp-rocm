@@ -6,11 +6,10 @@ external dashboard can poll. This file is that contract. A copy is kept on the
 branch as `qualification/SCHEMA.md`, refreshed on every publish, so the data and
 its description never drift apart. Treat it as versioned (`schema_version`).
 
-The layout and field names follow the
-[lemonade-sdk/llama.cpp feed](https://github.com/lemonade-sdk/llama.cpp/blob/qualification-data/qualification/SCHEMA.md),
-so one dashboard can read both. Where this repository's archives really differ,
-the values differ too; [Differences from lemonade-sdk/llama.cpp](#differences-from-lemonade-sdkllamacpp)
-lists every one.
+The layout and field names are shared with the other lemonade-sdk ROCm
+qualification feeds, so one dashboard
+(https://lemonade-sdk.github.io/rocm-readiness/, repo lemonade-sdk/rocm-readiness)
+reads all of them.
 
 ## Why a branch and not the releases
 
@@ -55,13 +54,26 @@ one row per family per operating system — twenty today.
 ## `build_id` and re-runs
 
 ```
-build_id = "<run_id>-<os>-rocm-<gfx_family>"     e.g. 41449736969-windows-rocm-gfx1151
+build_id = "<run_id>-<os>-rocm-<gfx_family>"             e.g. 41449736969-windows-rocm-gfx1151
+build_id = "<run_id>.<attempt>-<os>-rocm-<gfx_family>"   e.g. 41449736969.2-windows-rocm-gfx1151
 ```
 
 Unique per archive per run. Publishing is an upsert keyed on `build_id`.
 A re-run of a run keeps its `run_id`, so it replaces that run's rows and its
 `reports/` files instead of adding new ones; the latest attempt's values win.
 `run_attempt` records which attempt published the rows.
+
+Two kinds of earlier row are never replaced; the re-run adds rows of its own
+under the second form instead, so both stay in `index.json`:
+
+- a row that shipped a release (`published: true`), unless the re-run published
+  that same release again. It describes what users download.
+- a row built from a different llama.cpp commit or ROCm nightly. "Re-run all
+  jobs" pins both again, so if either moved in the meantime the re-run builds
+  different archives (and, if they pass, a new release). "Re-run failed jobs"
+  keeps the earlier attempt's pins.
+
+A later re-run compares itself with the newest attempt's row for the archive.
 A new run has a new `run_id` and adds new rows.
 
 ## Which runs appear
@@ -69,7 +81,9 @@ A new run has a new `run_id` and adds new rows.
 Runs of `.github/workflows/build-llamacpp-rocm.yml` that would create a release:
 the scheduled nightly, and manual runs with `create_release` ticked that build
 every family on both Windows and Linux — the same runs the `create-release` job
-accepts. Pass or fail, every one of them is published.
+accepts. Pass or fail, every one of them is published. That includes a run whose
+`create-release` job was cancelled while it waited for another run's release,
+or found its release tag already taken; its rows say `published: false`.
 
 Not in the feed:
 
@@ -85,9 +99,19 @@ Not in the feed:
 
 ```jsonc
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "repo": "lemonade-sdk/llamacpp-rocm",
   "updated_at": "2026-11-03T13:21:07Z",       // the most recent generated_at of any row
+  "last_check": {                               // what the most recent run decided
+    "status": "built",
+    "tag": null,                                // the release it created; null: it created none
+    "upstream_sha": "e1f7a2c9b04d5d3c6a8f0b2e4d6c8a0b1c3d5e7f",
+    "run_id": "41500000001",
+    "run_attempt": 1,
+    "run_url": "https://github.com/lemonade-sdk/llamacpp-rocm/actions/runs/41500000001",
+    "event": "schedule",
+    "checked_at": "2026-11-03T13:21:12Z"
+  },
   "builds": [                                   // newest run (highest run_id) first
     // ... the other rows of run 41500000001 ...
 
@@ -111,20 +135,22 @@ Not in the feed:
       "run_url": "https://github.com/lemonade-sdk/llamacpp-rocm/actions/runs/41500000001",
       "event": "schedule",
       "build_result": "pass",
-      "tests": { "passed": 6, "failed": 1, "warned": 0, "skipped": 2, "missing": 0, "not_applicable": 7, "total": 16 },
+      "tests": { "passed": 6, "failed": 1, "warned": 0, "skipped": 2, "missing": 0, "not_applicable": 8, "total": 17 },
       "qualified": false,                       // a gating Tier 0 check failed
       "published": false,
+      "already_published": false,
       "overall": "fail",
       "tier0": "fail",
       "tier1": "not_applicable",                // Tier 1 only runs on gfx1151
       "blocked_by": ["tier0=fail"],
       "blocking_tests": ["T0.3"],
       "results": {
-        "T0.1": "pass", "T0.2": "pass", "T0.3": "fail", "T0.5": "pass",
-        "T0.6": "skip", "T0.7": "skip", "T0.8": "pass", "T0.9": "pass",
-        "T0.11": "not_applicable", "T0.13": "pass",   // T0.11 only runs when a release is made
+        "T0.1": "pass", "T0.2": "pass", "T0.3": "fail", "T0.4": "pass",
+        "T0.5": "skip", "T0.6": "skip", "T0.7": "pass", "T0.8": "pass",
+        "T0.9": "pass", "T0.10": "not_applicable",   // T0.10 only runs when a release is made
         "T1.1": "not_applicable", "T1.2": "not_applicable", "T1.3": "not_applicable",
-        "T1.4": "not_applicable", "T1.5": "not_applicable", "T1.6": "not_applicable"
+        "T1.4": "not_applicable", "T1.5": "not_applicable", "T1.6": "not_applicable",
+        "T1.7": "not_applicable"
       },
       "report_url": "reports/41500000001-windows-rocm-gfx110X.json"
     },
@@ -149,20 +175,22 @@ Not in the feed:
       "run_url": "https://github.com/lemonade-sdk/llamacpp-rocm/actions/runs/41500000001",
       "event": "schedule",
       "build_result": "fail",                   // the build job failed
-      "tests": { "passed": 0, "failed": 0, "warned": 0, "skipped": 0, "missing": 9, "not_applicable": 7, "total": 16 },
+      "tests": { "passed": 0, "failed": 0, "warned": 0, "skipped": 0, "missing": 9, "not_applicable": 8, "total": 17 },
       "qualified": false,
       "published": false,
+      "already_published": false,
       "overall": "fail",
       "tier0": "missing",                       // should have run, but there was no archive
       "tier1": "not_applicable",
       "blocked_by": ["build failed"],
       "blocking_tests": [],
       "results": {
-        "T0.1": "missing", "T0.2": "missing", "T0.3": "missing", "T0.5": "missing",
-        "T0.6": "missing", "T0.7": "missing", "T0.8": "missing", "T0.9": "missing",
-        "T0.11": "not_applicable", "T0.13": "missing",
+        "T0.1": "missing", "T0.2": "missing", "T0.3": "missing", "T0.4": "missing",
+        "T0.5": "missing", "T0.6": "missing", "T0.7": "missing", "T0.8": "missing",
+        "T0.9": "missing", "T0.10": "not_applicable",
         "T1.1": "not_applicable", "T1.2": "not_applicable", "T1.3": "not_applicable",
-        "T1.4": "not_applicable", "T1.5": "not_applicable", "T1.6": "not_applicable"
+        "T1.4": "not_applicable", "T1.5": "not_applicable", "T1.6": "not_applicable",
+        "T1.7": "not_applicable"
       },
       "report_url": "reports/41500000001-ubuntu-rocm-gfx908.json"
     },
@@ -181,7 +209,7 @@ Not in the feed:
       "rocm_newest_nightly": "10.3.0a20261102", // the newest nightly any family had; null when the run pinned a version
       "rocm_held_back_by": [],                  // "<os>/<family>" lacking that newest nightly; empty: no fallback
       "gfx_target": "gfx1151",                  // the one gfx target Tier 1 ran on; null when Tier 1 did not run
-      "hardware_validated": true,               // Tier 1 ran on a real GPU (see tier1 for how it went)
+      "hardware_validated": true,               // Tier 1 confirmed the GPU it ran on is gfx_target (T1.7)
       "gfx": { "requested": 1, "present": 1, "missing": [] },
       "generated_at": "2026-11-02T14:19:43Z",   // ISO-8601 UTC, when this row's record was written
       "run_id": "41449736969",
@@ -189,21 +217,22 @@ Not in the feed:
       "run_url": "https://github.com/lemonade-sdk/llamacpp-rocm/actions/runs/41449736969",
       "event": "schedule",                      // schedule | workflow_dispatch
       "build_result": "pass",                   // pass | fail | cancelled | skipped | unknown
-      "tests": { "passed": 14, "failed": 0, "warned": 0, "skipped": 2, "missing": 0, "not_applicable": 0, "total": 16 },
-      "qualified": true,                        // passed every gating check required of it: Tier 0 (and T0.11 when
+      "tests": { "passed": 15, "failed": 0, "warned": 0, "skipped": 2, "missing": 0, "not_applicable": 0, "total": 17 },
+      "qualified": true,                        // passed every gating check required of it: Tier 0 (and T0.10 when
                                                 // a release was made), plus Tier 1 for gfx1151. Not whether it shipped.
       "published": true,                        // shipped in this run's release
+      "already_published": false,               // always false in this feed
       "overall": "pass",                        // pass | warn | fail; fail exactly when qualified is false
       "tier0": "pass",                          // pass | warn | fail | missing
       "tier1": "pass",                          // pass | warn | fail | missing | not_applicable
       "blocked_by": [],                         // why it did not qualify, e.g. ["tier0=fail"]
       "blocking_tests": [],                     // the gating tests that failed, e.g. ["T0.3"]
       "results": {
-        "T0.1": "pass", "T0.2": "pass", "T0.3": "pass", "T0.5": "pass",
-        "T0.6": "skip", "T0.7": "skip", "T0.8": "pass", "T0.9": "pass",
-        "T0.11": "pass", "T0.13": "pass",
+        "T0.1": "pass", "T0.2": "pass", "T0.3": "pass", "T0.4": "pass",
+        "T0.5": "skip", "T0.6": "skip", "T0.7": "pass", "T0.8": "pass",
+        "T0.9": "pass", "T0.10": "pass",
         "T1.1": "pass", "T1.2": "pass", "T1.3": "pass", "T1.4": "pass",
-        "T1.5": "pass", "T1.6": "pass"
+        "T1.5": "pass", "T1.6": "pass", "T1.7": "pass"
       },
       "report_url": "reports/41449736969-windows-rocm-gfx1151.json"
     }
@@ -214,35 +243,35 @@ Not in the feed:
 A passing archive of any other family looks like the gfx1151 row, except that:
 - `gfx_target` is `null`,
 - `hardware_validated` is `false`,
-- `tier1` and T1.1–T1.6 are `not_applicable`, and
-- `tests.not_applicable` is 6.
+- `tier1` and T1.1–T1.7 are `not_applicable`, and
+- `tests.not_applicable` is 7.
 
 ### Field notes
 
-- **`results`** has one entry per test: T0.1, T0.2, T0.3, T0.5, T0.6, T0.7,
-  T0.8, T0.9, T0.11, T0.13 and T1.1–T1.6, as listed in [README.md](README.md).
-  A test id added to the suite later appears here as soon as it runs, so the
-  failure-frequency and heatmap views can be built from `index.json` alone.
-  The values:
+- **`results`** has one entry per test: T0.1–T0.10 and T1.1–T1.7, as listed in
+  [README.md](README.md). A test id added to the suite later appears here as
+  soon as it runs, so the failure-frequency and heatmap views can be built from
+  `index.json` alone. The values:
   - `pass`: the check ran and passed.
   - `fail`: the check ran and found a problem. It blocks the archive only if
     the test is gating; T1.4 and T1.5 never block.
   - `warn`: the check ran and found something worth recording that does not
-    block, e.g. no `.kpack` kernel packs (T0.13) or programs without the
-    executable bit (T0.11).
-  - `skip`: the check ran but could not apply, e.g. T0.6 and T0.7 on Windows
-    (Linux-only checks), or T1.2–T1.6 when the server never started (T1.1
-    then fails).
+    block, e.g. no `.kpack` kernel packs (T0.9) or programs without the
+    executable bit (T0.10).
+  - `skip`: the check ran but could not apply, e.g. T0.5 and T0.6 on Windows
+    (Linux-only checks), T0.2–T0.9 when the archive could not be extracted
+    (T0.1 then fails), or T1.2–T1.7 when the server never started (T1.1 then
+    fails).
   - `missing`: the check should have run for this archive and did not. This
     always means something went wrong.
-  - `not_applicable`: the check is never run for this archive: T1.1–T1.6 on
-    every family except gfx1151 (the one family with test hardware), and T0.11
+  - `not_applicable`: the check is never run for this archive: T1.1–T1.7 on
+    every family except gfx1151 (the one family with test hardware), and T0.10
     on a run that created no release.
 - **`tests`** counts the values in `results`, so
   `passed + failed + warned + skipped + missing + not_applicable == total`
   always holds. Use `qualified`, not the counts, to decide pass or fail.
 - **`qualified`** is the verdict for this one archive: it passed every gating
-  check required of it. That is Tier 0, plus T0.11 when the run created a
+  check required of it. That is Tier 0, plus T0.10 when the run created a
   release, plus Tier 1 for gfx1151. A `warn` does not block, and non-gating
   tests never affect it. It does not say whether the archive shipped
   (`published`) or ran on a GPU (`tier1`, `hardware_validated`).
@@ -250,8 +279,9 @@ A passing archive of any other family looks like the gfx1151 row, except that:
   the worst result of the gating tests that ran: `warn` if any of them warned,
   else `pass`.
 - **`tier0` / `tier1`** are each tier's result: `pass`, `warn` or `fail` when
-  the tier ran; `missing` when it should have run and did not; and, for
-  `tier1`, `not_applicable` on every family except gfx1151.
+  the tier ran; `missing` when it should have run and did not (a Tier 0 that
+  holds only the release job's T0.10 counts as missing); and, for `tier1`,
+  `not_applicable` on every family except gfx1151.
 - **`published`** says whether this archive shipped. The release is all or
   nothing: it is created only when every archive of the run qualifies. So an
   archive can have `qualified: true` and `published: false` because another
@@ -259,6 +289,9 @@ A passing archive of any other family looks like the gfx1151 row, except that:
   `true` only when the run's `create-release` job finished successfully. The
   record in `reports/` carries its own `published` flag, written just before
   the release is created; when the two disagree, trust this one.
+- **`already_published`** is always `false`: a release is created in one step
+  under a tag no earlier run used, so a run never finds one of its archives
+  already published.
 - **`tag`** is this repository's release tag (`b1362`), which is not the
   llama.cpp build number. It is set only when `published` is `true`. Otherwise
   it is `null`, even if the release job had picked a tag (that tag was never
@@ -267,16 +300,19 @@ A passing archive of any other family looks like the gfx1151 row, except that:
 - **`build_result`** is how the archive's build job ended: `pass`, `fail`
   (including a timeout), `cancelled`, `skipped`, or `unknown` when the run's
   job list could not be read.
-- **`run_attempt`** is the attempt of the run that published the row. It is the
-  same on every row of a run.
+- **`run_attempt`** is the attempt of the run that published the row. Rows of
+  one run normally share it; a row an earlier attempt published and a re-run
+  did not replace (see [`build_id` and re-runs](#build_id-and-re-runs)) keeps
+  that attempt's number. For the run's latest attempt, read
+  `last_check.run_attempt`.
 - **`generated_at`** is when the row's record was written. A re-run writes it
   again, later than any run that started after it, so order runs by `run_id`
   (rows are already newest-run-first) rather than by `generated_at`.
 - **`blocked_by`** gives the reasons the archive did not qualify. It is empty
   when it qualified. The values:
-  - `tier0=fail`: a gating Tier 0 check failed (a T0.11 failure counts here);
+  - `tier0=fail`: a gating Tier 0 check failed (a T0.10 failure counts here);
   - `tier0 missing`: no Tier 0 report;
-  - `T0.11 missing`: the release job did not run T0.11 on it;
+  - `T0.10 missing`: the release job did not run T0.10 on it;
   - `tier1=fail`: a gating Tier 1 check failed;
   - `tier1 missing`: gfx1151 had no Tier 1 report;
   - on placeholder rows only: `build failed`, `build cancelled`, `build skipped`
@@ -287,10 +323,10 @@ A passing archive of any other family looks like the gfx1151 row, except that:
   present, and the names of any that are missing.
 - **`gfx_target`** is the one gfx target Tier 1 actually ran on, and `null` when
   Tier 1 did not run. Today that is gfx1151 on the gfx1151 rows and `null`
-  everywhere else. **`hardware_validated`** is `true` when Tier 1 ran on a real
-  GPU, whether or not it then passed; `tier1` gives the outcome. Every target
-  in `gfx.requested` other than `gfx_target` was only checked for presence,
-  never run. Don't present those as tested.
+  everywhere else. **`hardware_validated`** is `true` only when Tier 1 confirmed
+  the GPU it ran on is that target (T1.7). Every target in `gfx.requested` other
+  than `gfx_target` was only checked for presence, never run. Don't present
+  those as tested.
 - **`rocm_version`** is the full TheRock nightly version bundled inside the
   archive. One nightly is pinned per run, so every row of a run has the same
   value.
@@ -303,9 +339,7 @@ A passing archive of any other family looks like the gfx1151 row, except that:
   `["windows/gfx1150"]`. Without a fallback, `rocm_newest_nightly` equals
   `rocm_version` and `rocm_held_back_by` is `[]`. A run that pinned a version
   looks for no newer one: `rocm_newest_nightly` is `null` and
-  `rocm_held_back_by` is `[]`. Both are the same on every row of a run. Rows
-  published before these fields existed do not have them; treat that as
-  unknown, not as "no fallback".
+  `rocm_held_back_by` is `[]`. Both are the same on every row of a run.
 - **`report_url`** is relative to the base URL; it holds every check's
   `status`, `gating`, `error` and `details`.
 
@@ -316,8 +350,8 @@ build failed, so there was nothing to check, or when no check reported on it.
 In a placeholder row:
 
 - every test that applies is `missing` (the others stay `not_applicable`),
-  `tier0` is `missing`, `qualified` and `published` are `false`, and `overall`
-  is `fail`;
+  `tier0` is `missing`, `qualified`, `published` and `already_published` are
+  `false`, and `overall` is `fail`;
 - `blocked_by` follows `build_result`: `build failed`, `build cancelled`,
   `build skipped`, or `no report` when the build passed or its result is
   `unknown`;
@@ -325,7 +359,22 @@ In a placeholder row:
   there is no binary;
 - `tag` and `gfx_target` are `null`, and `hardware_validated` is `false`.
 
-The second row of the [`index.json`](#indexjson) example is a placeholder.
+The second row of the [`index.json`](#example-indexjson) example is a placeholder.
+
+### `last_check`
+
+A top-level object, written before `builds`, not a row: what the most recent
+run decided.
+
+- **`status`** is always `built`: every run that publishes builds and qualifies
+  its archives, and its rows are in `builds`.
+- **`tag`** is the release that run created, and `null` when it created none.
+- **`upstream_sha`** is the llama.cpp commit it pinned.
+- **`run_id`**, **`run_attempt`**, **`run_url`**, **`event`** identify the run;
+  **`checked_at`** is when it published.
+
+Like `latest/`, `last_check` never moves back: re-running an older run leaves a
+newer run's `last_check` in place.
 
 ## `reports/<build_id>.json`
 
@@ -361,43 +410,21 @@ a failing build instead of the last good one. It is replaced only by a record
 from the same run or a newer one (a higher `run_id`), so re-running an old run
 cannot move it backwards.
 
-## Differences from lemonade-sdk/llama.cpp
-
-That feed has one archive per ROCm version, with ROCm installed separately by the user. This one has one archive per GPU family, with ROCm bundled inside.
-
-Everything else in the row means the same:
-- `published`,
-- `build_result`,
-- `tier0`, `tier1`, `not_applicable`,
-- placeholder rows,
-- `overall` being `fail` exactly when `qualified` is `false`,
-- `run_attempt` being the publishing attempt, and
-- runs ordered by `run_id`.
-
-| Field | this repository | lemonade-sdk/llama.cpp |
-|---|---|---|
-| `schema_version` | `1` | `2` (same row shape) |
-| `build_id` | `<run_id>-<os>-rocm-<gfx_family>` | `<run_id>-<os>-rocm-<rocm_version>` |
-| rows per run | 20 | 6 |
-| `tag` | this repository's release tag; `null` unless `published` | llama.cpp build number; set on every row |
-| `artifact` | the untagged CI name unless `published` | always the release name |
-| `os` | `windows` \| `ubuntu` | `win` \| `ubuntu` |
-| `rocm_version` | full nightly, e.g. `10.3.0a20261102`, same for the whole run | `7.14` \| `10.0` \| `10.1`, one per archive |
-| `rocm_newest_nightly`, `rocm_held_back_by` | whether the run fell back to an older nightly, same for the whole run | not present |
-| `gfx_family` | the GPU family the archive serves | — |
-| `version_qualified` | not present (a release here is all or nothing) | both archives of a ROCm version exist and qualified |
-| `tier1` | Tier 1 runs only on gfx1151 (`not_applicable` elsewhere); `missing` blocks | Tier 1 runs on every archive; `missing` does not block |
-| `not_applicable` | T1.x outside gfx1151; T0.11 on a run with no release | T0.11 on an archive dropped before the release checks |
-| `blocked_by` | also `tier1 missing`, `T0.11 missing` | no `tier1 missing`, no `T0.11 missing` |
-| `results` keys | T0.1–T0.3, T0.5–T0.9, T0.11, T0.13, T1.1–T1.6 | T0.1–T0.8, T0.11, T0.12, T1.1–T1.5 (T0.9 and T0.10 retired; older rows still carry them) |
-| placeholder `gfx` | requested targets, all in `missing` | all zero |
-| `latest/` file | `<os>-rocm-<gfx_family>.json` | `<os>-rocm-<rocm_version>.json` |
-
 ## Versioning and growth
 
-Bump `schema_version` on any breaking change to `index.json` or the row shape.
-Adding a field is not breaking. The dashboard should read `schema_version` and
-show a notice, rather than break, on a version it does not know.
+Bump `schema_version` on any breaking change to `index.json` or the row shape,
+or when an existing value changes meaning. Removing or renumbering a test
+changes existing `results` keys, so it comes with a `schema_version` bump.
+Adding a field is not breaking. The first publish of a new `schema_version`
+starts a fresh feed; the older rows stay in the branch's git history. A
+publisher refuses a feed with a newer `schema_version` rather than rewrite it.
+The dashboard should read `schema_version` and show a notice, rather than
+break, on a version it does not know.
+
+The `schema_version` inside each record under `reports/` and `latest/` is a
+separate number. It versions the record written by `aggregate.py` (`report.py`
+sets it), not `index.json`, so the two do not have to match and change
+independently.
 
 `index.json` grows by twenty rows per nightly, about seven thousand a year.
 That is comfortable to poll for a long time, especially compressed. If it ever

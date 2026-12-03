@@ -7,7 +7,7 @@ actually downloaded. Written in Python so it behaves the same on hosted runners
 and on self-hosted GPU machines, which may not have gh or jq.
 
   * Resolves "latest" to a tag.
-  * Reads the llama.cpp commit the release notes name, so T0.9 can compare the
+  * Reads the llama.cpp commit the release notes name, so T0.8 can compare the
     binary against it: the full SHA when the notes carry one, otherwise the
     short hash older releases used.
   * With --asset, downloads that archive and, when the release has a
