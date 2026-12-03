@@ -3,9 +3,6 @@
 Read-only inspection of compiled binaries: which gfx targets they support,
 which libraries they need, and which version of the C library they require.
 
-Copied unchanged from lemonade-sdk/llama.cpp (.github/qualify-rocm/binfmt.py),
-so a fix in one should be made in both.
-
 Background, because none of this is obvious from the outside.
 
 A compiled program is stored in a structured file format. Linux uses ELF (.so
@@ -76,6 +73,10 @@ _CHUNK = 64 << 20
 # next. Carrying this many bytes over to the next piece guarantees every tag is
 # seen whole. It comfortably exceeds the length of any tag.
 _OVERLAP = 256
+# Bytes a tag's leading word ("hip", "hipv4", ...) is made of. A piece is never
+# cut inside such a word: the carried-over half would otherwise match again on
+# its own ("ip-amdgcn-...") and the tag would be counted twice.
+_WORD_BYTES = frozenset(b"abcdefghijklmnopqrstuvwxyz0123456789_")
 
 
 def strip_target_id(entry_id):
@@ -147,6 +148,9 @@ def scan_offload_bundles(path):
             total += len(buf)
             window = tail + buf
             safe = max(len(window) - _OVERLAP, 0)
+            floor = max(len(window) - 2 * _OVERLAP, 0)
+            while safe > floor and window[safe - 1] in _WORD_BYTES:
+                safe -= 1
             tally(window, safe)
             tail = window[safe:]
     return counts, magic, total
@@ -329,42 +333,16 @@ def is_pe(path):
         return False
 
 
-def pe_sections(path):
-    """List the named blocks ("sections") a Windows binary is divided into.
-
-    Worth knowing: Windows truncates section names to eight characters once a
-    file has been linked, so a section Linux would call ".hip_fatbin" appears
-    here as ".hip_fat". That is why nothing in this module looks a section up
-    by name when it can avoid it.
-    """
-    with open(path, "rb") as handle:
-        handle.seek(0x3C)
-        pe_off, = struct.unpack("<I", handle.read(4))
-        handle.seek(pe_off + 4)
-        coff = handle.read(20)
-        nsections, = struct.unpack_from("<H", coff, 2)
-        opt_size, = struct.unpack_from("<H", coff, 16)
-        handle.seek(pe_off + 24 + opt_size)
-        out = []
-        for _ in range(nsections):
-            raw = handle.read(40)
-            if len(raw) < 40:
-                break
-            name = raw[:8].rstrip(b"\0").decode("ascii", "replace")
-            vsize, _vaddr, rawsize, _rawptr = struct.unpack_from("<IIII", raw, 8)
-            out.append((name, vsize, rawsize))
-        return out
-
-
 def pe_imports(path):
     """Read the list of DLLs a Windows binary needs in order to start.
 
     The Windows equivalent of the library list in elf_dynamic(). If one of
     these DLLs is missing on the user's machine, the program fails to load.
 
-    Returns an empty list rather than raising if the file cannot be parsed:
-    this feeds a report, and an unreadable file should show up as a finding,
-    not as a crash that stops every other check from running.
+    Returns an empty list only when the file genuinely imports nothing. A
+    malformed import table raises ValueError, so the caller records the file as
+    unreadable -- a finding -- instead of quietly treating it as importing
+    nothing and skipping it.
     """
     with open(path, "rb") as handle:
         data = handle.read()
@@ -400,17 +378,22 @@ def pe_imports(path):
         names = []
         table = rva_to_off(import_rva)
         if table is None:
-            return []
+            raise ValueError(f"{path}: the import table lies outside every section")
         while True:
             entry = data[table: table + 20]
-            if len(entry) < 20 or entry == b"\0" * 20:
+            if len(entry) < 20:
+                raise ValueError(f"{path}: the import table runs past the end of the file")
+            if entry == b"\0" * 20:
                 break
             name_rva, = struct.unpack_from("<I", entry, 12)
             name_off = rva_to_off(name_rva)
-            if name_off is not None:
-                end = data.find(b"\0", name_off)
-                names.append(data[name_off:end].decode("ascii", "replace"))
+            if name_off is None:
+                raise ValueError(f"{path}: an imported DLL's name lies outside every section")
+            end = data.find(b"\0", name_off)
+            if end < 0:
+                raise ValueError(f"{path}: an imported DLL's name runs past the end of the file")
+            names.append(data[name_off:end].decode("ascii", "replace"))
             table += 20
         return names
-    except (struct.error, IndexError, ValueError):
-        return []
+    except (struct.error, IndexError) as exc:
+        raise ValueError(f"{path}: malformed PE import table: {exc}") from exc

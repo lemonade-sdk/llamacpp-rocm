@@ -10,7 +10,7 @@ permission, so no Linux binary in a release could be started without a chmod.
 
 Now the build job creates the final zip itself. Every later job -- the static
 checks, the GPU checks and the release -- works on these exact bytes, and the
-release job compares their SHA-256 before publishing (T0.11).
+release job compares their SHA-256 before publishing (T0.10).
 
 Symbolic links are stored as the files they point to, exactly as before, so the
 extracted layout a consumer sees does not change.

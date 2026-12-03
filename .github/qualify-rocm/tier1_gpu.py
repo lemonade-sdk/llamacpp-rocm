@@ -10,7 +10,7 @@ started from there, with nothing else on the library search path. These
 archives carry their own ROCm, so this tier never installs one. Any ROCm the
 runner happens to have must not be used, and T1.6 proves it was not.
 
-Checks (ids match lemonade-sdk/llama.cpp where the meaning is the same):
+Checks, in the order they run:
   T1.1  server boot             -- llama-server starts and serves /health.
   T1.2  GPU really did the work -- GATING. A ROCm device was selected AND a
                                    non-zero amount of model memory was placed on
@@ -21,8 +21,8 @@ Checks (ids match lemonade-sdk/llama.cpp where the meaning is the same):
   T1.3  response well-formed    -- GATING. Non-empty, valid UTF-8, no
                                    replacement characters, sensible length,
                                    proper finish_reason.
-  T1.4  greedy determinism      -- NON-gating. See check_determinism().
-  T1.5  reasoning pass          -- NON-gating. The model thought, answered, and
+  T1.4  deterministic output    -- NON-gating. See check_determinism().
+  T1.5  reasoning pass completed -- NON-gating. The model thought, answered, and
                                    stopped cleanly.
   T1.6  ROCm loaded from the archive -- GATING. Every ROCm library inside the
                                    running server was loaded from the archive's
@@ -31,6 +31,10 @@ Checks (ids match lemonade-sdk/llama.cpp where the meaning is the same):
                                    can otherwise be papered over by the runner's
                                    copy, and the archive then fails on a clean
                                    machine.
+  T1.7  GPU target detected     -- GATING. The ROCm device llama-server found
+                                   is the gfx target this runner is meant to
+                                   validate. Only then is the archive recorded
+                                   as hardware-validated.
 
 The machine's kernel, GPU driver and any system ROCm are recorded with the
 results, so a later "it broke on my machine" can be compared with the last
@@ -43,12 +47,15 @@ Usage:
 
 import argparse
 import atexit
+import hashlib
+import http.client
 import json
 import os
 import platform
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -68,8 +75,10 @@ REQUEST_TIMEOUT = 180
 # Flags llama-server is launched with, in addition to the model, host, port and
 # -ngl 99. `-lv 4` raises the log verbosity, and it is not optional: at the
 # default setting llama-server prints about nine lines and none of the device or
-# memory information T1.2 relies on.
-SERVER_ARGS = ["--ctx-size", "4096", "--jinja", "--metrics", "-lv", "4"]
+# memory information T1.2 relies on. It also comes first: llama-server finds its
+# GPUs while it parses -ngl, so the "Device 0: ..., gfx1151" line T1.7 reads is
+# only logged if the verbosity is already raised by then.
+SERVER_ARGS = ["-lv", "4", "--ctx-size", "4096", "--jinja", "--metrics"]
 
 # Evidence that the GPU genuinely did the work. Both name a ROCm device, so
 # neither can appear unless one was found and used:
@@ -80,6 +89,11 @@ SERVER_ARGS = ["--ctx-size", "4096", "--jinja", "--metrics", "-lv", "4"]
 # is verbose enough to show it (-lv 5 or higher).
 DEVICE_RE = re.compile(r"using device (ROCm\d+)(?: \((.*?)\)(?= \(| -|$))?", re.M)
 BUFFER_RE = re.compile(r"(ROCm\d+) model buffer size\s*=\s*([0-9.]+) MiB")
+
+# The line ggml prints for each ROCm device it finds, naming its gfx target (T1.7):
+#   "  Device 0: AMD Radeon(TM) 8060S Graphics, gfx1151 (0x1151), VMM: no, ..."
+# \S* allows a feature suffix such as "gfx90a:sramecc+:xnack-".
+GFX_DEVICE_RE = re.compile(r"Device (\d+): (.+?), (gfx[0-9a-fA-F]+)\S* \(0x[0-9a-fA-F]+\)")
 
 # Deliberately NOT treated as proof, despite how it reads. llama.cpp prints
 # "offloaded 29/29 layers to GPU" from the number of layers REQUESTED through
@@ -124,8 +138,14 @@ HIP_RUNTIME_PREFIX = ("libamdhip64", "amdhip64")
 # same tools a hosted one does.
 # ---------------------------------------------------------------------------
 
-MODEL_URL = ("https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/main/"
-             "Qwen3-0.6B-Q4_0.gguf")
+# Pinned to one revision and checked against its SHA-256 and size, because a
+# download that arrives truncated would otherwise fail T1.1 and withhold a good build.
+MODEL_REPO = "unsloth/Qwen3-0.6B-GGUF"
+MODEL_REVISION = "50968a4468ef4233ed78cd7c3de230dd1d61a56b"
+MODEL_FILE = "Qwen3-0.6B-Q4_0.gguf"
+MODEL_BYTES = 382156480
+MODEL_SHA256 = "33bcc57074ec7b6eada5a90651ee546ec0c2b271002c22baf9f1b2dd1e8f75cb"
+MODEL_URL = f"https://huggingface.co/{MODEL_REPO}/resolve/{MODEL_REVISION}/{MODEL_FILE}"
 
 
 def extract_archive(archive, dest):
@@ -139,25 +159,63 @@ def extract_archive(archive, dest):
     raise SystemExit(f"::error::llama-server not found anywhere inside {archive}")
 
 
-def download_model(url, path, attempts=3):
-    """Fetch the test model, reusing an existing copy when there is one."""
-    if os.path.exists(path) and os.path.getsize(path) > 0:
-        print(f"Model already present: {path} ({os.path.getsize(path):,} bytes)")
-        return path
-    last = None
-    for attempt in range(1, attempts + 1):
-        try:
-            print(f"Downloading model (attempt {attempt}/{attempts}): {url}")
-            with urllib.request.urlopen(url, timeout=600) as resp, \
-                    open(path, "wb") as handle:
-                shutil.copyfileobj(resp, handle)
-            print(f"Downloaded {os.path.getsize(path):,} bytes to {path}")
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def model_is_valid(path):
+    return (os.path.exists(path) and os.path.getsize(path) == MODEL_BYTES
+            and file_sha256(path) == MODEL_SHA256)
+
+
+def ensure_model(cache_dir, url=MODEL_URL):
+    """Return a verified copy of the test model, downloading it at most once per machine.
+
+    The cache lives under the runner's tool cache, which survives between jobs
+    on a self-hosted machine. A cached copy is re-hashed every time and replaced
+    if it does not match. A download goes to a per-process temporary name and is
+    only moved into place once its size and SHA-256 are right, so two jobs on
+    one machine cannot see each other's half-written file.
+    """
+    folder = os.path.join(cache_dir, "llamacpp-qualify", MODEL_REVISION[:12])
+    path = os.path.join(folder, MODEL_FILE)
+    os.makedirs(folder, exist_ok=True)
+    if os.path.exists(path):
+        if model_is_valid(path):
+            print(f"Using cached model {path}")
             return path
-        except (urllib.error.URLError, OSError) as exc:
+        print(f"::warning::cached model {path} is corrupt; downloading it again")
+        os.remove(path)
+
+    last = None
+    for attempt in range(1, 4):
+        part = f"{path}.{os.getpid()}.part"
+        try:
+            print(f"Downloading model (attempt {attempt}/3): {url}")
+            digest = hashlib.sha256()
+            with urllib.request.urlopen(url, timeout=600) as resp, open(part, "wb") as out:
+                for chunk in iter(lambda: resp.read(1 << 20), b""):
+                    digest.update(chunk)
+                    out.write(chunk)
+            size = os.path.getsize(part)
+            if size != MODEL_BYTES or digest.hexdigest() != MODEL_SHA256:
+                raise OSError(f"downloaded {size} bytes with sha256 {digest.hexdigest()}, "
+                              f"expected {MODEL_BYTES} bytes with sha256 {MODEL_SHA256}")
+            os.replace(part, path)
+            return path
+        except Exception as exc:  # noqa: BLE001 - any failure is retried
             last = exc
-            if os.path.exists(path):
-                os.remove(path)
-            time.sleep(5 * attempt)
+            if os.path.exists(part):
+                os.remove(part)
+            # On Windows a copy another job moved into place and is serving cannot be replaced.
+            if model_is_valid(path):
+                print(f"Using the model another job downloaded: {path}")
+                return path
+            time.sleep(10 * attempt)
     raise SystemExit(f"::error::could not download the test model: {last}")
 
 
@@ -239,11 +297,30 @@ def runner_environment():
 # ---------------------------------------------------------------------------
 
 def http_get(url, timeout=10):
+    """(status, body) for an HTTP answer, or (None, b"") when there was none.
+
+    An HTTP error status is returned rather than swallowed, and a reply that is
+    not HTTP at all returns status 0. A timeout or a reset connection returns
+    None, so use port_in_use() to ask whether anything is listening.
+    """
     try:
         with urllib.request.urlopen(url, timeout=timeout) as resp:
             return resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        return exc.code, b""
+    except http.client.HTTPException:
+        return 0, b""
     except (urllib.error.URLError, OSError):
         return None, b""
+
+
+def port_in_use(port):
+    """Whether anything at all accepts connections on 127.0.0.1:port."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=3):
+            return True
+    except OSError:
+        return False
 
 
 def http_post_json(url, payload, timeout=REQUEST_TIMEOUT):
@@ -291,8 +368,8 @@ class Server:
         self._log = None
 
     def start(self):
-        cmd = [self.exe, "--model", self.model, "--host", "127.0.0.1",
-               "--port", str(self.port), "-ngl", "99", *SERVER_ARGS]
+        cmd = [self.exe, *SERVER_ARGS, "--model", self.model, "--host", "127.0.0.1",
+               "--port", str(self.port), "-ngl", "99"]
         print("+ " + " ".join(cmd), flush=True)
         self._log = open(self.log_path, "w", encoding="utf-8", errors="replace")
         kwargs = {}
@@ -303,6 +380,11 @@ class Server:
                                      cwd=self.cwd, **kwargs)
 
     def wait_ready(self, timeout):
+        """Poll /health until it answers -- and only from our own process.
+
+        A 200 only counts while the process this script started is still alive,
+        so another server on the same port can never stand in for it.
+        """
         proc = self.proc
         if proc is None:
             return False, "llama-server was never started"
@@ -311,7 +393,7 @@ class Server:
             if proc.poll() is not None:
                 return False, f"llama-server exited early (rc={proc.returncode})"
             status, _ = http_get(f"http://127.0.0.1:{self.port}/health")
-            if status == 200:
+            if status == 200 and proc.poll() is None:
                 return True, None
             time.sleep(3)
         return False, f"llama-server not ready within {timeout}s"
@@ -653,12 +735,37 @@ def check_reasoning_pass(state):
     return (report.STATUS_WARN, "no answer was produced", details)
 
 
+def check_gpu_target(server, gfx_target):
+    """The ROCm device llama-server found is the gfx target this runner validates.
+
+    `gfx_target` comes from the workflow's Tier 1 leg, so adding a runner with
+    another GPU is one more matrix leg, not a change here.
+    """
+    log = server.log_text()
+    devices = [{"index": int(m.group(1)), "name": m.group(2), "gfx": m.group(3)}
+               for m in GFX_DEVICE_RE.finditer(log)]
+    detected = sorted({d["gfx"].lower() for d in devices})
+    details = {"expected": gfx_target, "detected": detected,
+               "device_names": sorted({d["name"] for d in devices})}
+    if not detected:
+        if DEVICE_RE.search(log):
+            return (report.STATUS_FAIL, "llama-server used a ROCm device but never logged "
+                    "its gfx target; that line is only printed when -lv 4 comes before "
+                    "-ngl", details)
+        return (report.STATUS_FAIL, "llama-server reported no ROCm device", details)
+    if gfx_target.lower() not in detected:
+        return (report.STATUS_FAIL, f"expected a {gfx_target} device, llama-server found "
+                f"{', '.join(detected)}", details)
+    return (report.STATUS_PASS, None, details)
+
+
 CHECKS_AFTER_BOOT = [
     ("T1.2", "GPU really did the work", True),
     ("T1.3", "response well-formed", True),
-    ("T1.4", "greedy determinism", False),
+    ("T1.4", "deterministic output", False),
     ("T1.5", "reasoning pass completed", False),
     ("T1.6", "ROCm loaded from the archive", True),
+    ("T1.7", "GPU target detected", True),
 ]
 
 
@@ -673,8 +780,14 @@ def main():
     parser.add_argument("--archive", default=None,
                         help="release archive to test; extracted automatically")
     parser.add_argument("--model", default=None,
-                        help="path to the .gguf model; downloaded if absent")
-    parser.add_argument("--model-url", default=MODEL_URL)
+                        help="path to an already-verified .gguf model; downloaded "
+                             "and verified if absent")
+    parser.add_argument("--model-url", default=MODEL_URL,
+                        help="where to download the pinned model from; whatever it "
+                             "serves must match MODEL_BYTES and MODEL_SHA256")
+    parser.add_argument("--model-cache",
+                        default=os.environ.get("RUNNER_TOOL_CACHE") or tempfile.gettempdir(),
+                        help="persistent folder the model is cached in")
     parser.add_argument("--gfx-target", default="gfx1151",
                         help="the gfx target of the GPU in this machine")
     parser.add_argument("--release-tag", default=None)
@@ -699,12 +812,12 @@ def main():
         raise SystemExit(f"::error::archive not found: {args.archive}")
 
     # Placed inside the runner's own temporary area when there is one. An
-    # extracted archive plus the test model is a few gigabytes and these
-    # machines may be reused between jobs; cleanup() removes it either way.
+    # extracted archive is large and these machines may be reused between
+    # jobs; cleanup() removes it either way.
     workdir = tempfile.mkdtemp(prefix="tier1-", dir=os.environ.get("RUNNER_TEMP") or None)
 
-    # Registered immediately, so the extracted archive and the downloaded model
-    # are removed however this run ends, including the early exits below.
+    # Registered immediately, so the extracted archive is removed however this
+    # run ends, including the early exits below.
     def cleanup():
         if os.path.isdir(workdir):
             print(f"Removing working directory {workdir}")
@@ -715,9 +828,6 @@ def main():
     root = os.path.abspath(extract_archive(args.archive, os.path.join(workdir, "x")))
     print(f"Extracted {args.archive} -> {root}")
 
-    model = args.model or os.path.join(workdir, "Qwen3-0.6B-Q4_0.gguf")
-    download_model(args.model_url, model)
-
     exe = os.path.join(root, "llama-server.exe" if os.name == "nt" else "llama-server")
     if not os.path.exists(exe):
         raise SystemExit(f"::error::llama-server not found at {exe}")
@@ -727,6 +837,10 @@ def main():
             path = os.path.join(root, entry)
             if os.path.isfile(path):
                 os.chmod(path, 0o755)
+
+    if args.model and not os.path.exists(args.model):
+        raise SystemExit(f"::error::model not found: {args.model}")
+    model = args.model or ensure_model(args.model_cache, args.model_url)
 
     environment = runner_environment()
     print("Runner environment:")
@@ -740,7 +854,6 @@ def main():
         rocm_version=info.get("rocm_version"),
         upstream_sha=info.get("upstream_sha"),
         release_tag=args.release_tag,
-        hardware_validated=True,
         hardware_gfx_target=args.gfx_target,
         run_id=args.run_id,
         run_attempt=args.run_attempt,
@@ -755,32 +868,45 @@ def main():
     server = Server(exe, os.path.abspath(model), args.port, log_path, env, root)
     state = {}
 
+    def skip_rest(reason):
+        for test_id, name, gating in CHECKS_AFTER_BOOT:
+            tier.add(test_id, name, report.STATUS_SKIP, gating=gating, error=reason)
+
     try:
-        server.start()
-        ready, err = server.wait_ready(args.ready_timeout)
-        if ready:
-            tier.add("T1.1", "server boot", report.STATUS_PASS,
-                     details={"port": args.port, "args": ["-ngl", "99", *SERVER_ARGS]})
-            tier.run("T1.2", "GPU really did the work",
-                     lambda: check_gpu_offload(server, base))
-            tier.run("T1.3", "response well-formed",
-                     lambda: check_well_formed(base, state))
-            tier.run("T1.4", "greedy determinism",
-                     lambda: check_determinism(base), gating=False)
-            tier.run("T1.5", "reasoning pass completed",
-                     lambda: check_reasoning_pass(state), gating=False)
-            # Last, so every library loaded on first use is already in place.
-            tier.run("T1.6", "ROCm loaded from the archive",
-                     lambda: check_loaded_from_archive(server, root))
+        # Another server already on this port would answer in place of the one under test.
+        if port_in_use(args.port):
+            tier.add("T1.1", "server boot", report.STATUS_FAIL,
+                     error=f"port {args.port} is already in use by another process",
+                     details={"port": args.port})
+            skip_rest("server not started")
         else:
-            tier.add("T1.1", "server boot", report.STATUS_FAIL, error=err,
-                     details={"log_tail": server.log_text()[-3000:]})
-            for test_id, name, gating in CHECKS_AFTER_BOOT:
-                tier.add(test_id, name, report.STATUS_SKIP,
-                         gating=gating, error="server not ready")
+            server.start()
+            ready, err = server.wait_ready(args.ready_timeout)
+            if not ready:
+                tier.add("T1.1", "server boot", report.STATUS_FAIL, error=err,
+                         details={"log_tail": server.log_text()[-3000:]})
+                skip_rest("server not ready")
+            else:
+                tier.add("T1.1", "server boot", report.STATUS_PASS,
+                         details={"port": args.port, "args": [*SERVER_ARGS, "-ngl", "99"],
+                                  "model": os.path.basename(model)})
+                tier.run("T1.2", "GPU really did the work",
+                         lambda: check_gpu_offload(server, base))
+                tier.run("T1.3", "response well-formed",
+                         lambda: check_well_formed(base, state))
+                tier.run("T1.4", "deterministic output",
+                         lambda: check_determinism(base), gating=False)
+                tier.run("T1.5", "reasoning pass completed",
+                         lambda: check_reasoning_pass(state), gating=False)
+                # After the requests, so every library loaded on first use is in place.
+                tier.run("T1.6", "ROCm loaded from the archive",
+                         lambda: check_loaded_from_archive(server, root))
+                tier.run("T1.7", "GPU target detected",
+                         lambda: check_gpu_target(server, args.gfx_target))
     finally:
         server.stop()
 
+    meta["hardware_validated"] = tier.status_of("T1.7") == report.STATUS_PASS
     tier.write(args.output)
     tier.print_summary()
     print(f"\nWrote {args.output}")

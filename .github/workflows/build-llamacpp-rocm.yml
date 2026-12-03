@@ -34,6 +34,9 @@ on:
     # This is two hours after the ROCm nightly tarball is triggered
     - cron: '0 13 * * *'
 
+permissions:
+  contents: read
+
 env:
   OPERATING_SYSTEMS: ${{ github.event.inputs.operating_systems || 'windows,ubuntu' }}
   GFX_TARGETS: ${{ github.event.inputs.gfx_target || 'gfx1151,gfx1152,gfx1153,gfx1150,gfx117X,gfx120X,gfx110X,gfx103X,gfx90a,gfx908' }}
@@ -444,14 +447,14 @@ jobs:
         path: dist/llama-windows-rocm-${{ matrix.gfx_target }}-x64.zip
         # Already compressed; zipping it again only costs time.
         compression-level: 0
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
 
     - name: Upload qualification metadata
       uses: actions/upload-artifact@v4
       with:
         name: qualify-meta-windows-${{ matrix.gfx_target }}
         path: dist/qualify-meta-windows-${{ matrix.gfx_target }}.json
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
 
     - name: Create release summary
       run: |
@@ -478,7 +481,7 @@ jobs:
       with:
         name: build-summary-windows-${{ matrix.gfx_target }}
         path: build-summary-windows-${{ matrix.gfx_target }}.md
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
         
     - name: Clean up build artifacts and temporary files
       if: always()
@@ -784,7 +787,7 @@ jobs:
         # Set RPATH to $ORIGIN so all libraries (including the comgr stub loader) find deps locally.
         # Every ELF file is covered, not just *.so* and llama-*: that narrower pattern missed
         # `llama` and `ggml-rpc-server`, which then shipped with the build machine's paths.
-        # A patchelf failure now fails the build instead of being ignored. Checked by T0.7.
+        # A patchelf failure now fails the build instead of being ignored. Checked by T0.6.
         for file in *; do
           [ -f "$file" ] && [ ! -L "$file" ] || continue
           if file "$file" | grep -q 'ELF'; then
@@ -825,14 +828,14 @@ jobs:
         path: dist/llama-ubuntu-rocm-${{ matrix.gfx_target }}-x64.zip
         # Already compressed; zipping it again only costs time.
         compression-level: 0
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
 
     - name: Upload qualification metadata
       uses: actions/upload-artifact@v4
       with:
         name: qualify-meta-ubuntu-${{ matrix.gfx_target }}
         path: dist/qualify-meta-ubuntu-${{ matrix.gfx_target }}.json
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
 
     - name: Create release summary
       run: |
@@ -856,7 +859,7 @@ jobs:
       with:
         name: build-summary-ubuntu-${{ matrix.gfx_target }}
         path: build-summary-ubuntu-${{ matrix.gfx_target }}.md
-        retention-days: 30
+        retention-days: ${{ github.event_name == 'pull_request' && 7 || 30 }}
         
     - name: Clean up build artifacts and temporary files
       if: always()
@@ -949,6 +952,7 @@ jobs:
         name: qualify-fragments-tier0-${{ matrix.os }}-${{ matrix.gfx_target }}
         path: fragments/*.json
         if-no-files-found: warn
+        retention-days: ${{ github.event_name == 'pull_request' && '7' || '' }}
 
   qualify-tier1:
     name: qualify-tier1 (${{ matrix.os }}, ${{ matrix.gfx_target }})
@@ -1028,23 +1032,25 @@ jobs:
           fragments/*.json
           fragments/*.log
         if-no-files-found: warn
+        retention-days: ${{ github.event_name == 'pull_request' && '7' || '' }}
 
     # A cancelled run can leave llama-server alive and holding GPU memory.
     # The script stops it on every path it reaches; this is the backstop for the ones it never gets to.
+    # Only llama-server processes started from this job's temp folder are stopped, never another job's on a shared machine.
     # continue-on-error because a red mark here would only add noise on top of whatever already went wrong.
-    - name: Tear down
-      if: always()
+    - name: Tear down (Windows)
+      if: always() && runner.os == 'Windows'
       continue-on-error: true
-      shell: python
+      shell: powershell
       run: |
-        import subprocess, sys
-        cmd = (["taskkill", "/F", "/IM", "llama-server.exe"]
-               if sys.platform == "win32" else
-               ["pkill", "-f", "llama-server"])
-        try:
-            subprocess.run(cmd, check=False, capture_output=True, timeout=60)
-        except (OSError, subprocess.SubprocessError) as exc:
-            print(f"cleanup skipped: {exc}")
+        Get-Process llama-server -ErrorAction SilentlyContinue |
+          Where-Object { $_.Path -and $_.Path.StartsWith($env:RUNNER_TEMP, [StringComparison]::OrdinalIgnoreCase) } |
+          Stop-Process -Force
+
+    - name: Tear down (Linux)
+      if: always() && runner.os == 'Linux'
+      continue-on-error: true
+      run: pkill -f "${RUNNER_TEMP}/tier1-[^ ]*/llama-server" || true
 
   create-release:
     needs: [prepare-matrix, build-windows, build-ubuntu, qualify-tier0, qualify-tier1]
@@ -1052,11 +1058,18 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    # Two runs (a manual release overlapping the nightly) would otherwise pick the same next tag.
+    # The second one waits and then picks the tag after the first one's release.
+    # GitHub keeps only one waiting, so a third cancels the waiting one; publish-qualification still publishes that run's rows.
+    concurrency:
+      group: ${{ github.workflow }}-create-release
+      cancel-in-progress: false
     # All or nothing: every archive must pass its gating checks before anything is published.
     # A manual run only publishes when it built every gfx family in families.py on Windows and Linux.
     # gfx1151 is always part of a manual run, so Tier 1 is never skipped.
+    # !cancelled() rather than always(): a run someone cancelled publishes nothing.
     if: |
-      always() &&
+      !cancelled() &&
       (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') &&
       (needs.build-ubuntu.result == 'success' || needs.build-ubuntu.result == 'skipped') &&
       (needs.build-windows.result == 'success' || needs.build-ubuntu.result == 'success') &&
@@ -1099,8 +1112,8 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
       run: |
-        # Get all existing release tags that match the pattern b####
-        existing_tags=$(gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep -E '^b[0-9]{4}$' | sort -V || echo "")
+        # Release tags and git tags matching b####: deleting a release keeps its git tag.
+        existing_tags=$( { gh release list --limit 1000 --json tagName --jq '.[].tagName'; git ls-remote --tags origin 'refs/tags/b*' | sed 's#.*refs/tags/##; s#\^{}$##'; } | grep -E '^b[0-9]{4}$' | sort -uV || echo "")
         
         if [ -z "$existing_tags" ]; then
           # No existing sequential tags found, start with b1000
@@ -1121,25 +1134,22 @@ jobs:
         echo "tag=${TAG}" >> $GITHUB_OUTPUT
         echo "Generated release tag: ${TAG}"
         
-    - name: Check if tag already exists
-      id: check-tag
+    # A tag created since the number was picked, by something outside this run; gh would attach this
+    # run's archives to that tag. Fail instead, so the run does not report a release it never made.
+    - name: Check the tag is still free
       run: |
         TAG="${{ steps.generate-tag.outputs.tag }}"
-        
-        # Check if the tag already exists
-        if git ls-remote --tags origin "$TAG" | grep -q "$TAG"; then
-          echo "Tag $TAG already exists, skipping release creation"
-          echo "tag_exists=true" >> $GITHUB_OUTPUT
-        else
-          echo "Tag $TAG does not exist, proceeding with release creation"
-          echo "tag_exists=false" >> $GITHUB_OUTPUT
+        if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
+          echo "::error::Tag $TAG already exists, so this run cannot create its release. Nothing was published."
+          exit 1
         fi
-        
-    # T0.11: each archive's SHA-256 must match the one its build job recorded,
+        echo "Tag $TAG is free"
+
+    # T0.10: each archive's SHA-256 must match the one its build job recorded,
     # so what ships is byte-for-byte what Tier 0 and Tier 1 checked.
     # Also moves the archives into ./release under their published names.
     - name: Confirm the archives are the ones that were tested
-      if: steps.check-tag.outputs.tag_exists == 'false'
+      id: final-check
       run: >-
         python3 .github/qualify-rocm/check_final.py
         --meta-dir ./meta
@@ -1149,7 +1159,6 @@ jobs:
         --tag "${{ steps.generate-tag.outputs.tag }}"
 
     - name: Qualify the release
-      if: steps.check-tag.outputs.tag_exists == 'false'
       env:
         TAG: ${{ steps.generate-tag.outputs.tag }}
         BUILT_TARGETS: ${{ needs.prepare-matrix.outputs.gfx_targets }}
@@ -1166,7 +1175,7 @@ jobs:
         --fail-on-not-publishable
 
     - name: Upload qualification records
-      if: always() && steps.check-tag.outputs.tag_exists == 'false'
+      if: ${{ !cancelled() && steps.final-check.outcome == 'success' }}
       uses: actions/upload-artifact@v4
       with:
         name: qualification-records
@@ -1177,7 +1186,6 @@ jobs:
     # qualification-*.json records say what each archive contains, which gfx
     # target was run on hardware, and every check's result.
     - name: Add checksums and qualification records
-      if: steps.check-tag.outputs.tag_exists == 'false'
       run: |
         cd release
         sha256sum *.zip > checksums.txt
@@ -1188,7 +1196,6 @@ jobs:
     # ROCm and llama.cpp were pinned once for the whole run in prepare-matrix, so they describe every archive.
     # Lemonade reads the "Llama.cpp Commit Hash" line; release_notes.py keeps its format.
     - name: Write the release notes
-      if: steps.check-tag.outputs.tag_exists == 'false'
       run: >-
         python3 .github/qualify-rocm/release_notes.py
         --repo "${{ github.repository }}"
@@ -1202,7 +1209,6 @@ jobs:
         --output release-notes.md
 
     - name: Create Release
-      if: steps.check-tag.outputs.tag_exists == 'false'
       env:
         GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
       run: |
@@ -1229,7 +1235,8 @@ jobs:
   publish-qualification:
     # Only runs that would create a release: the scheduled nightly, and manual runs with create_release ticked that build every family -- the same runs create-release accepts.
     # Pull requests never publish.
-    # Runs whatever create-release did. When a build or a check fails, create-release is skipped and writes no records, so this job writes them itself from the Tier 0 and Tier 1 reports.
+    # Runs whatever create-release did, including when the create-release concurrency queue cancelled it.
+    # When a build or a check fails, create-release is skipped and writes no records, so this job writes them itself from the Tier 0 and Tier 1 reports.
     # !cancelled() rather than always(): a run someone cancelled publishes nothing.
     if: >-
       ${{ !cancelled() && needs.prepare-matrix.result == 'success' &&
@@ -1264,7 +1271,7 @@ jobs:
         merge-multiple: true
 
     # Without the release job's records, build them from the Tier 0 and Tier 1 reports.
-    # No --tag: there is no release, so T0.11 is not required and nothing is marked published.
+    # No --tag: there is no release, so T0.10 is not required and nothing is marked published.
     - name: Collect qualification records
       id: records
       env:

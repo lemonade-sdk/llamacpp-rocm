@@ -7,14 +7,11 @@ exact file that gets published. Everything this tier looks for -- a dropped gfx
 target, a library left out of the box, a leaked build path -- only shows up in
 the packaged bytes.
 
-These archives differ from lemonade-sdk/llama.cpp's in two ways that shape the
-checks: there is one archive per GPU family rather than one fat binary for every
-GPU, and each archive carries its own ROCm instead of relying on one the user
-installed. So the question is never "will the user's ROCm have what this needs?"
-but "is everything this needs inside the box?".
+There is one archive per GPU family, and each carries its own ROCm instead of
+relying on one the user installed. So the question is never "will the user's
+ROCm have what this needs?" but "is everything this needs inside the box?".
 
-Check ids match lemonade-sdk/llama.cpp wherever the meaning is the same, and an
-id is never reused for a different check:
+Checks, in the order they run:
 
   T0.1  archive contents       -- the tools a user runs, the ggml/llama
                                   libraries, the ROCm pieces that are loaded by
@@ -24,30 +21,28 @@ id is never reused for a different check:
                                   code for every target of the family.
   T0.3  gfx target audit       -- ggml-hip really contains code for every gfx
                                   target the family was built for. See binfmt.py.
-  T0.5  self-contained         -- every library any binary here needs is either
-                                  inside the archive or part of the base
-                                  operating system. No ROCm library may come from
-                                  outside: these archives promise ROCm built in.
-                                  Reads only the files, never the runner, so a
-                                  ROCm installed on the machine cannot hide a gap.
-  T0.6  Linux version support  -- the archive needs no newer C library than the
+  T0.4  self-contained (no library from outside the archive) -- every library
+                                  any binary here needs is either inside the
+                                  archive or part of the base operating system.
+                                  No ROCm library may come from outside: these
+                                  archives promise ROCm built in. Reads only the
+                                  files, never the runner, so a ROCm installed on
+                                  the machine cannot hide a gap.
+  T0.5  Linux version support  -- the archive needs no newer C library than the
                                   oldest Linux we support provides.
-  T0.7  library search path    -- every Linux binary looks for its libraries in
+  T0.6  library search path    -- every Linux binary looks for its libraries in
                                   its own folder ($ORIGIN) and nowhere else.
-  T0.8  llama-server flags     -- the flags Lemonade launches with, and the ones
-                                  Tier 1 relies on, are all still accepted.
-  T0.9  provenance             -- the archive was built from the llama.cpp commit
+  T0.7  llama-server flag surface -- the flags Lemonade launches with, and the
+                                  ones Tier 1 relies on, are all still accepted.
+  T0.8  upstream provenance    -- the archive was built from the llama.cpp commit
                                   and ROCm nightly this run pinned, and the binary
                                   itself reports that commit.
-  T0.13 kernel data per target -- rocBLAS's precompiled kernels exist for every
+  T0.9  kernel data per target -- rocBLAS's precompiled kernels exist for every
                                   gfx target in the family.
 
-Not carried over, because they have no meaning here:
-  T0.4  CPU backend variants   -- this repository builds a single CPU backend.
-  T0.10 Windows CPU merge      -- there is no merge step.
-  T0.12 user ROCm resolution   -- ROCm is bundled; T0.5 covers it instead.
-
-T0.11 is written by check_final.py, against the archive as it is published.
+T0.10 is written later by check_final.py, against the archive as it is published.
+If the archive cannot be extracted, T0.1 fails with the reason and every other
+check is recorded as skipped, so a report is still written.
 
 Usage:
     python3 tier0_static.py --archive llama-b1356-ubuntu-rocm-gfx1151-x64.zip \
@@ -82,15 +77,15 @@ REQUIRED_LIBS = {
 }
 
 # ROCm pieces that are loaded by name while the program runs rather than linked
-# against, so no binary's list of required libraries mentions them and T0.5
-# cannot see them. On Linux the HIP runtime links comgr directly, so T0.5 does
+# against, so no binary's list of required libraries mentions them and T0.4
+# cannot see them. On Linux the HIP runtime links comgr directly, so T0.4 does
 # cover it there.
 RUNTIME_LOADED = {
     "ubuntu": [],
     "windows": ["amd_comgr*.dll"],
 }
 
-# rocBLAS reads its precompiled kernels from here at run time; T0.13 checks the
+# rocBLAS reads its precompiled kernels from here at run time; T0.9 checks the
 # per-target contents.
 REQUIRED_DIRS = ["rocblas/library"]
 
@@ -125,7 +120,7 @@ BASE_DLLS_WIN = {
 }
 BASE_DLL_PREFIXES_WIN = ("api-ms-win-", "ext-ms-win-")
 
-# Names that identify a ROCm library, used to make a T0.5 failure say plainly
+# Names that identify a ROCm library, used to make a T0.4 failure say plainly
 # that ROCm itself is what leaked out of the box.
 ROCM_LIB_PREFIXES = (
     "libamdhip64", "libhsa-runtime64", "libamd_comgr", "librocblas", "libhipblas",
@@ -336,10 +331,9 @@ def check_gfx_targets(root, os_name, targets):
 def check_self_contained(root, os_name):
     """Every dependency resolves inside the archive or from the base OS.
 
-    The archive promises ROCm built in, so the strict rule here is the reverse
-    of llama.cpp's: a ROCm library that is not in the box is a failure, never an
-    expected external. Only what every machine of that OS already has may come
-    from outside.
+    The archive promises ROCm built in, so a ROCm library that is not in the
+    box is a failure, never an expected external. Only what every machine of
+    that OS already has may come from outside.
     """
     files = top_files(root)
     present = set(files) if os_name == "ubuntu" else {f.lower() for f in files}
@@ -651,6 +645,20 @@ def check_kernel_data(root, targets):
     return (report.STATUS_PASS, None, details)
 
 
+# Every check this script runs, in order. T0.10 comes from check_final.py.
+TIER0_CHECKS = [
+    ("T0.1", "archive contents"),
+    ("T0.2", "HIP backend present"),
+    ("T0.3", "gfx target audit"),
+    ("T0.4", "self-contained (no library from outside the archive)"),
+    ("T0.5", "Linux version support"),
+    ("T0.6", "library search path"),
+    ("T0.7", "llama-server flag surface"),
+    ("T0.8", "upstream provenance"),
+    ("T0.9", "kernel data per target"),
+]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Tier 0 static archive verification")
     parser.add_argument("--meta", default=None,
@@ -666,13 +674,13 @@ def main():
                         help="';'-separated gfx targets; defaults to the family's list "
                              "in families.py")
     parser.add_argument("--expected-upstream-sha", default=None,
-                        help="the llama.cpp commit this run pinned (enables T0.9)")
+                        help="the llama.cpp commit this run pinned (enables T0.8)")
     parser.add_argument("--expected-rocm-version", default=None,
-                        help="the ROCm nightly this run pinned (enables T0.9)")
+                        help="the ROCm nightly this run pinned (enables T0.8)")
     parser.add_argument("--release-tag", default=None)
     parser.add_argument("--run-binaries", action="store_true",
                         help="this runner's OS matches the archive, so its executables "
-                             "can be launched (enables T0.8 and the binary half of T0.9)")
+                             "can be launched (enables T0.7 and the binary half of T0.8)")
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID"))
     parser.add_argument("--run-attempt", default=os.environ.get("GITHUB_RUN_ATTEMPT"))
     parser.add_argument("--output", default="tier0-report.json")
@@ -714,30 +722,33 @@ def main():
 
     workdir = tempfile.mkdtemp(prefix="tier0-", dir=os.environ.get("RUNNER_TEMP") or None)
     try:
-        root = extract(args.archive, workdir)
-        print(f"Extracted {args.archive} -> {root} ({len(top_files(root))} top-level files)")
-
-        tier.run("T0.1", "archive contents",
-                 lambda: check_contents(root, args.os_name))
-        tier.run("T0.2", "HIP backend present",
-                 lambda: check_hip_backend(root, args.os_name, targets))
-        tier.run("T0.3", "gfx target audit",
-                 lambda: check_gfx_targets(root, args.os_name, targets))
-        tier.run("T0.5", "self-contained (no library from outside the archive)",
-                 lambda: check_self_contained(root, args.os_name))
-        tier.run("T0.6", "Linux version support",
-                 lambda: check_linux_version_support(root, args.os_name))
-        tier.run("T0.7", "library search path",
-                 lambda: check_rpath(root, args.os_name))
-        tier.run("T0.8", "llama-server flag surface",
-                 lambda: check_server_flags(root, args.os_name, args.run_binaries))
-        tier.run("T0.9", "provenance",
-                 lambda: check_provenance(root, args.os_name, info,
-                                          args.expected_upstream_sha,
-                                          args.expected_rocm_version,
-                                          args.run_binaries))
-        tier.run("T0.13", "kernel data per target",
-                 lambda: check_kernel_data(root, targets))
+        try:
+            root = extract(args.archive, workdir)
+        except Exception as exc:  # noqa: BLE001 - any failure here is the finding
+            tier.add("T0.1", "archive contents", report.STATUS_FAIL,
+                     error=f"the archive cannot be extracted: {exc}")
+            root = None
+        if root is None:
+            for test_id, name in TIER0_CHECKS[1:]:
+                tier.add(test_id, name, report.STATUS_SKIP, error="archive could not be extracted")
+        else:
+            print(f"Extracted {args.archive} -> {root} ({len(top_files(root))} top-level files)")
+            checks = {
+                "T0.1": lambda: check_contents(root, args.os_name),
+                "T0.2": lambda: check_hip_backend(root, args.os_name, targets),
+                "T0.3": lambda: check_gfx_targets(root, args.os_name, targets),
+                "T0.4": lambda: check_self_contained(root, args.os_name),
+                "T0.5": lambda: check_linux_version_support(root, args.os_name),
+                "T0.6": lambda: check_rpath(root, args.os_name),
+                "T0.7": lambda: check_server_flags(root, args.os_name, args.run_binaries),
+                "T0.8": lambda: check_provenance(root, args.os_name, info,
+                                                 args.expected_upstream_sha,
+                                                 args.expected_rocm_version,
+                                                 args.run_binaries),
+                "T0.9": lambda: check_kernel_data(root, targets),
+            }
+            for test_id, name in TIER0_CHECKS:
+                tier.run(test_id, name, checks[test_id])
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
 

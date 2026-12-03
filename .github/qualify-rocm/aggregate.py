@@ -9,8 +9,8 @@ release asset -- the unit a user downloads and the unit a bug report names.
 The release is all or nothing. So one archive failing withholds the whole release.
 
 An archive qualifies when:
-  - Tier 0 ran and none of its gating checks failed, including T0.11 (the
-    published archive is the tested archive);
+  - Tier 0 ran and none of its gating checks failed, including T0.10 (final
+    archive integrity);
   - Tier 1, where it is required, ran and none of its gating checks failed.
 
 An archive that does not qualify always has overall "fail", even when the reason
@@ -22,7 +22,7 @@ was tested too.
 
 Without --tag, the records describe a run that created no release: the release
 job never started, usually because a build or a check failed. Archives keep the
-names the build jobs gave them (llama-<os>-rocm-<family>-x64.zip), T0.11 is not
+names the build jobs gave them (llama-<os>-rocm-<family>-x64.zip), T0.10 is not
 required because only the release job can run it, and no record says it was
 published. publish_qualification.py uses this to put failed runs in the feed.
 
@@ -42,6 +42,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import families  # noqa: E402
 import report  # noqa: E402
+
+# Run by check_final.py in the release job, against the archive as it is published.
+FINAL_CHECK = "T0.10"
 
 
 def load_fragments(fragments_dir):
@@ -66,16 +69,30 @@ def find_test(record, test_id):
     return None
 
 
+def tier_reported(record, tier):
+    """Whether a tier's own job reported on this archive.
+
+    The release job's final check is filed under tier0 too, so a tier0 bucket
+    holding nothing else means the Tier 0 job itself never ran.
+    """
+    bucket = record.get("tiers", {}).get(tier)
+    if not bucket:
+        return False
+    if tier == "tier0":
+        return bool({t.get("id") for t in bucket.get("tests", [])} - {FINAL_CHECK})
+    return True
+
+
 def decide(record, tier1_required, final_check_required=True):
     """Return (qualified, reasons) for one archive's merged record."""
     reasons = []
     tiers = record.get("tiers", {})
-    if "tier0" not in tiers:
+    if not tier_reported(record, "tier0"):
         reasons.append("tier0 missing")
     elif tiers["tier0"]["status"] == report.STATUS_FAIL:
         reasons.append("tier0=fail")
-    if final_check_required and find_test(record, "T0.11") is None:
-        reasons.append("T0.11 missing")
+    if final_check_required and find_test(record, FINAL_CHECK) is None:
+        reasons.append(f"{FINAL_CHECK} missing")
     if "tier1" in tiers:
         if tiers["tier1"]["status"] == report.STATUS_FAIL:
             reasons.append("tier1=fail")
@@ -87,10 +104,10 @@ def decide(record, tier1_required, final_check_required=True):
 def summarise(record):
     """Lift the facts a reader looks for first to the top of the record."""
     audit = (find_test(record, "T0.3") or {}).get("details", {})
-    tier1 = record.get("tiers", {}).get("tier1")
     validated = []
     target = record["build"].get("hardware_gfx_target")
-    if tier1 and tier1["status"] != report.STATUS_FAIL and target:
+    # Set by Tier 1 only when T1.7 confirmed the GPU it ran on is that target.
+    if record["build"].get("hardware_validated") and target:
         validated = [target]
     record["gfx"] = {
         "requested": audit.get("expected", []),
@@ -99,7 +116,7 @@ def summarise(record):
         "hardware_validated": validated,
     }
 
-    provenance = (find_test(record, "T0.9") or {}).get("details", {})
+    provenance = (find_test(record, "T0.8") or {}).get("details", {})
     record["versions"] = {
         "rocm_nightly": record["build"].get("rocm_version"),
         "llamacpp_commit": record["build"].get("upstream_sha"),
@@ -127,7 +144,7 @@ def write_step_summary(records, missing, publishable):
     for record in records:
         tiers = record.get("tiers", {})
         gfx = record["gfx"]
-        t0 = tiers.get("tier0", {}).get("status", "missing").upper()
+        t0 = (tiers["tier0"]["status"] if tier_reported(record, "tier0") else "missing").upper()
         t1 = tiers.get("tier1", {}).get("status", "not run").upper()
         hw = ", ".join(gfx["hardware_validated"]) or "none"
         lines.append(
@@ -191,8 +208,12 @@ def main():
             continue
         name = (f"llama-{args.tag}-{os_name}-rocm-{family}-x64.zip" if args.tag
                 else f"llama-{os_name}-rocm-{family}-x64.zip")
-        record = report.merge_fragments(group, extra_meta={"artifact": name,
-                                                           "release_tag": args.tag})
+        # The attempt writing the record, which is also the attempt its feed row names.
+        record = report.merge_fragments(group, extra_meta={
+            "artifact": name,
+            "release_tag": args.tag,
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+        })
         qualified, reasons = decide(record, (os_name, family) in tier1_required,
                                     final_check_required=bool(args.tag))
         record["qualified"] = qualified
