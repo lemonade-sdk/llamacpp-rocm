@@ -1,10 +1,10 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-03T14:43:27Z",
+  "generated_at": "2026-12-04T00:48:31Z",
   "build": {
-    "build_id": "llama-ubuntu-rocm-gfx103X-x64.zip@47112115034",
-    "artifact": "llama-b1396-ubuntu-rocm-gfx103X-x64.zip",
+    "build_id": "llama-ubuntu-rocm-gfx103X-x64.zip@47229635911",
+    "artifact": "llama-b1397-ubuntu-rocm-gfx103X-x64.zip",
     "os": "ubuntu",
     "gfx_family": "gfx103X",
     "gpu_targets": [
@@ -14,11 +14,11 @@
       "gfx1034"
     ],
     "rocm_version": "10.3.0a20261203",
-    "upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-    "release_tag": "b1396",
+    "upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+    "release_tag": "b1397",
     "hardware_validated": false,
     "hardware_gfx_target": null,
-    "run_id": "47112115034",
+    "run_id": "47229635911",
     "run_attempt": "1",
     "runner_env": null
   },
@@ -49,12 +49,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 7,
+          "duration_ms": 23,
           "error": null,
           "details": {
             "missing": [],
             "files": 1186,
-            "bytes": 3553297801
+            "bytes": 3553307193
           }
         },
         {
@@ -79,7 +79,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 2473,
+          "duration_ms": 4271,
           "error": null,
           "details": {
             "binary": "libggml-hip.so",
@@ -111,12 +111,12 @@
           }
         },
         {
-          "id": "T0.5",
+          "id": "T0.4",
           "name": "self-contained (no library from outside the archive)",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 58,
+          "duration_ms": 145,
           "error": null,
           "details": {
             "binaries_scanned": 135,
@@ -190,12 +190,12 @@
           }
         },
         {
-          "id": "T0.6",
+          "id": "T0.5",
           "name": "Linux version support",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 120,
+          "duration_ms": 227,
           "error": null,
           "details": {
             "glibc_required": "2.34",
@@ -342,12 +342,12 @@
           }
         },
         {
-          "id": "T0.7",
+          "id": "T0.6",
           "name": "library search path",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 56,
+          "duration_ms": 142,
           "error": null,
           "details": {
             "leaked": {},
@@ -355,12 +355,12 @@
           }
         },
         {
-          "id": "T0.8",
+          "id": "T0.7",
           "name": "llama-server flag surface",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 104,
+          "duration_ms": 149,
           "error": null,
           "details": {
             "returncode": 0,
@@ -370,22 +370,22 @@
           }
         },
         {
-          "id": "T0.9",
-          "name": "provenance",
+          "id": "T0.8",
+          "name": "upstream provenance",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 96,
+          "duration_ms": 133,
           "error": null,
           "details": {
-            "archive_upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-            "expected_upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
+            "archive_upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+            "expected_upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
             "archive_rocm_version": "10.3.0a20261203",
             "expected_rocm_version": "10.3.0a20261203",
             "version_returncode": 0,
-            "version_output": "version: 1.1.0-dev (build 12958, commit 05b9db831)\nbuilt with Clang 24.0.0 for Linux",
-            "binary_commit": "05b9db831",
-            "binary_build_number": 12958,
+            "version_output": "version: 1.1.0-dev (build 12973, commit 59b716523)\nbuilt with Clang 24.0.0 for Linux",
+            "binary_commit": "59b716523",
+            "binary_build_number": 12973,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -394,30 +394,12 @@
           }
         },
         {
-          "id": "T0.11",
-          "name": "published archive is the tested archive",
-          "tier": "tier0",
-          "status": "pass",
-          "gating": true,
-          "duration_ms": 814,
-          "error": null,
-          "details": {
-            "expected_sha256": "efed21c55fae057debc2b345434c46ab7826baa17b325536d3e1170c7d2efa65",
-            "expected_bytes": 1192996633,
-            "sha256": "efed21c55fae057debc2b345434c46ab7826baa17b325536d3e1170c7d2efa65",
-            "bytes": 1192996633,
-            "entries": 1189,
-            "missing": [],
-            "not_executable": []
-          }
-        },
-        {
-          "id": "T0.13",
+          "id": "T0.9",
           "name": "kernel data per target",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 0,
+          "duration_ms": 1,
           "error": null,
           "details": {
             "per_target": {
@@ -541,6 +523,24 @@
               "sparse_lib_gfx1036.kpack"
             ]
           }
+        },
+        {
+          "id": "T0.10",
+          "name": "final archive integrity",
+          "tier": "tier0",
+          "status": "pass",
+          "gating": true,
+          "duration_ms": 856,
+          "error": null,
+          "details": {
+            "expected_sha256": "34a24137f39614b03b811b55c3db67194be93bfc7fc2f10a3db3410fc384406e",
+            "expected_bytes": 1193000640,
+            "sha256": "34a24137f39614b03b811b55c3db67194be93bfc7fc2f10a3db3410fc384406e",
+            "bytes": 1193000640,
+            "entries": 1189,
+            "missing": [],
+            "not_executable": []
+          }
         }
       ]
     }
@@ -565,13 +565,13 @@
   },
   "versions": {
     "rocm_nightly": "10.3.0a20261203",
-    "llamacpp_commit": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-    "binary_reports_commit": "05b9db831",
-    "binary_reports_build": 12958
+    "llamacpp_commit": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+    "binary_reports_commit": "59b716523",
+    "binary_reports_build": 12973
   },
   "bundle": {
     "files": 1186,
-    "bytes": 3553297801,
+    "bytes": 3553307193,
     "manifest": [
       [
         "LICENSE",
@@ -623,15 +623,15 @@
       ],
       [
         "libggml-base.so",
-        949984
+        949904
       ],
       [
         "libggml-base.so.1",
-        949984
+        949904
       ],
       [
         "libggml-base.so.1.1.1",
-        949984
+        949904
       ],
       [
         "libggml-cpu.so",
@@ -659,15 +659,15 @@
       ],
       [
         "libggml-rpc.so",
-        343264
+        343216
       ],
       [
         "libggml-rpc.so.1",
-        343264
+        343216
       ],
       [
         "libggml-rpc.so.1.1.1",
-        343264
+        343216
       ],
       [
         "libggml.so",
@@ -731,15 +731,15 @@
       ],
       [
         "libllama-common.so",
-        21102664
+        21104936
       ],
       [
         "libllama-common.so.1",
-        21102664
+        21104936
       ],
       [
         "libllama-common.so.1.1.0",
-        21102664
+        21104936
       ],
       [
         "libllama-completion-impl.so",
@@ -759,19 +759,19 @@
       ],
       [
         "libllama-server-impl.so",
-        22470016
+        22471440
       ],
       [
         "libllama.so",
-        5728888
+        5729400
       ],
       [
         "libllama.so.1",
-        5728888
+        5729400
       ],
       [
         "libllama.so.1.1.0",
-        5728888
+        5729400
       ],
       [
         "libmtmd.so",

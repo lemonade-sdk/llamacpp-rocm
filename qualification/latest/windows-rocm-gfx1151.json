@@ -1,25 +1,25 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-03T14:43:27Z",
+  "generated_at": "2026-12-04T00:48:31Z",
   "build": {
-    "build_id": "llama-windows-rocm-gfx1151-x64.zip@47112115034",
-    "artifact": "llama-b1396-windows-rocm-gfx1151-x64.zip",
+    "build_id": "llama-windows-rocm-gfx1151-x64.zip@47229635911",
+    "artifact": "llama-b1397-windows-rocm-gfx1151-x64.zip",
     "os": "windows",
     "gfx_family": "gfx1151",
     "gpu_targets": [
       "gfx1151"
     ],
     "rocm_version": "10.3.0a20261203",
-    "upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-    "release_tag": "b1396",
+    "upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+    "release_tag": "b1397",
     "hardware_validated": true,
     "hardware_gfx_target": "gfx1151",
-    "run_id": "47112115034",
+    "run_id": "47229635911",
     "run_attempt": "1",
     "runner_env": {
       "platform": "Windows-11-10.0.26200-SP0",
-      "machine_name": "X2-LA03-S02-D02",
+      "machine_name": "X2-LA03-S02-D04",
       "python": "3.12.10",
       "foreign_rocm_env_removed": {
         "HIP_PATH": "C:\\ROCm\\10.1.0\\Lib\\site-packages\\_rocm_sdk_devel"
@@ -42,11 +42,11 @@
   "overall": "pass",
   "published": true,
   "counts": {
-    "pass": 14,
+    "pass": 15,
     "fail": 0,
     "warn": 0,
     "skip": 2,
-    "total": 16
+    "total": 17
   },
   "tiers": {
     "tier0": {
@@ -66,12 +66,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 30,
+          "duration_ms": 16,
           "error": null,
           "details": {
             "missing": [],
             "files": 348,
-            "bytes": 450193995
+            "bytes": 450200651
           }
         },
         {
@@ -96,7 +96,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1313,
+          "duration_ms": 983,
           "error": null,
           "details": {
             "binary": "ggml-hip.dll",
@@ -119,12 +119,12 @@
           }
         },
         {
-          "id": "T0.5",
+          "id": "T0.4",
           "name": "self-contained (no library from outside the archive)",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 93,
+          "duration_ms": 94,
           "error": null,
           "details": {
             "binaries_scanned": 73,
@@ -190,7 +190,7 @@
           }
         },
         {
-          "id": "T0.6",
+          "id": "T0.5",
           "name": "Linux version support",
           "tier": "tier0",
           "status": "skip",
@@ -200,7 +200,7 @@
           "details": {}
         },
         {
-          "id": "T0.7",
+          "id": "T0.6",
           "name": "library search path",
           "tier": "tier0",
           "status": "skip",
@@ -210,12 +210,12 @@
           "details": {}
         },
         {
-          "id": "T0.8",
+          "id": "T0.7",
           "name": "llama-server flag surface",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 250,
+          "duration_ms": 922,
           "error": null,
           "details": {
             "returncode": 0,
@@ -225,22 +225,22 @@
           }
         },
         {
-          "id": "T0.9",
-          "name": "provenance",
+          "id": "T0.8",
+          "name": "upstream provenance",
           "tier": "tier0",
           "status": "pass",
           "gating": true,
           "duration_ms": 62,
           "error": null,
           "details": {
-            "archive_upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-            "expected_upstream_sha": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
+            "archive_upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+            "expected_upstream_sha": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
             "archive_rocm_version": "10.3.0a20261203",
             "expected_rocm_version": "10.3.0a20261203",
             "version_returncode": 0,
-            "version_output": "version: 1.1.0-dev (build 12958, commit 05b9db831)\nbuilt with Clang 24.0.0 for Windows",
-            "binary_commit": "05b9db831",
-            "binary_build_number": 12958,
+            "version_output": "version: 1.1.0-dev (build 12973, commit 59b716523)\nbuilt with Clang 24.0.0 for Windows",
+            "binary_commit": "59b716523",
+            "binary_build_number": 12973,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -249,25 +249,7 @@
           }
         },
         {
-          "id": "T0.11",
-          "name": "published archive is the tested archive",
-          "tier": "tier0",
-          "status": "pass",
-          "gating": true,
-          "duration_ms": 128,
-          "error": null,
-          "details": {
-            "expected_sha256": "54bca7e34dec946c0097908481571673babf4ce14a797f985b0029ce38416a10",
-            "expected_bytes": 199804004,
-            "sha256": "54bca7e34dec946c0097908481571673babf4ce14a797f985b0029ce38416a10",
-            "bytes": 199804004,
-            "entries": 355,
-            "missing": [],
-            "not_executable": []
-          }
-        },
-        {
-          "id": "T0.13",
+          "id": "T0.9",
           "name": "kernel data per target",
           "tier": "tier0",
           "status": "pass",
@@ -303,6 +285,24 @@
               "sparse_lib_gfx1151.kpack"
             ]
           }
+        },
+        {
+          "id": "T0.10",
+          "name": "final archive integrity",
+          "tier": "tier0",
+          "status": "pass",
+          "gating": true,
+          "duration_ms": 144,
+          "error": null,
+          "details": {
+            "expected_sha256": "e7eb9e0301234552f6bcd1fe3393d9dd68036c188af9c3768ec3cbfe120e0f66",
+            "expected_bytes": 199807005,
+            "sha256": "e7eb9e0301234552f6bcd1fe3393d9dd68036c188af9c3768ec3cbfe120e0f66",
+            "bytes": 199807005,
+            "entries": 355,
+            "missing": [],
+            "not_executable": []
+          }
         }
       ]
     },
@@ -310,11 +310,11 @@
       "status": "pass",
       "tier_name": "GPU functional inference",
       "counts": {
-        "pass": 6,
+        "pass": 7,
         "fail": 0,
         "warn": 0,
         "skip": 0,
-        "total": 6
+        "total": 7
       },
       "tests": [
         {
@@ -328,15 +328,16 @@
           "details": {
             "port": 8231,
             "args": [
-              "-ngl",
-              "99",
+              "-lv",
+              "4",
               "--ctx-size",
               "4096",
               "--jinja",
               "--metrics",
-              "-lv",
-              "4"
-            ]
+              "-ngl",
+              "99"
+            ],
+            "model": "Qwen3-0.6B-Q4_0.gguf"
           }
         },
         {
@@ -345,7 +346,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 31,
+          "duration_ms": 16,
           "error": null,
           "details": {
             "devices_selected": [
@@ -384,7 +385,7 @@
         },
         {
           "id": "T1.4",
-          "name": "greedy determinism",
+          "name": "deterministic output",
           "tier": "tier1",
           "status": "pass",
           "gating": false,
@@ -419,11 +420,11 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 15,
+          "duration_ms": 0,
           "error": null,
           "details": {
-            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-3lilzdhm\\x",
-            "modules_loaded": 63,
+            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-sa0uc1sz\\x",
+            "modules_loaded": 62,
             "rocm_libraries_loaded": [
               "amd_comgr.dll",
               "amdhip64_7.dll",
@@ -437,6 +438,24 @@
               "rocsolver.dll"
             ],
             "loaded_from_outside_archive": []
+          }
+        },
+        {
+          "id": "T1.7",
+          "name": "GPU target detected",
+          "tier": "tier1",
+          "status": "pass",
+          "gating": true,
+          "duration_ms": 0,
+          "error": null,
+          "details": {
+            "expected": "gfx1151",
+            "detected": [
+              "gfx1151"
+            ],
+            "device_names": [
+              "AMD Radeon(TM) 8060S Graphics"
+            ]
           }
         }
       ]
@@ -458,13 +477,13 @@
   },
   "versions": {
     "rocm_nightly": "10.3.0a20261203",
-    "llamacpp_commit": "05b9db8310f2648f7e91233384854f0bb1adcbfe",
-    "binary_reports_commit": "05b9db831",
-    "binary_reports_build": 12958
+    "llamacpp_commit": "59b716523f1ba73be12a9f0f51eb4c072b7fa523",
+    "binary_reports_commit": "59b716523",
+    "binary_reports_build": 12973
   },
   "bundle": {
     "files": 348,
-    "bytes": 450193995,
+    "bytes": 450200651,
     "manifest": [
       [
         "LICENSE",
@@ -496,7 +515,7 @@
       ],
       [
         "ggml-rpc.dll",
-        276480
+        277504
       ],
       [
         "ggml.dll",
@@ -544,7 +563,7 @@
       ],
       [
         "llama-common.dll",
-        9341952
+        9345024
       ],
       [
         "llama-completion-impl.dll",
@@ -700,7 +719,7 @@
       ],
       [
         "llama-server-impl.dll",
-        10289664
+        10291712
       ],
       [
         "llama-server.exe",
@@ -736,7 +755,7 @@
       ],
       [
         "llama.dll",
-        4536320
+        4536832
       ],
       [
         "llama.exe",
