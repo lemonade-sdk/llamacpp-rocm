@@ -12,7 +12,7 @@ A broken ROCm build does not look broken. When ROCm cannot use the GPU, llama.cp
 
 ## What these archives promise
 
-There is one archive per GPU family per OS (20 by default), and every archive carries its own ROCm. So the question that matters is not "will the user's ROCm have what this needs?" but "is everything this needs inside the box?". T0.4 and T1.6 check that nothing comes from outside it.
+There is one archive per GPU family per OS (22 by default), and every archive carries its own ROCm. So the question that matters is not "will the user's ROCm have what this needs?" but "is everything this needs inside the box?". T0.4 and T1.6 check that nothing comes from outside it.
 
 ## Tiers
 
