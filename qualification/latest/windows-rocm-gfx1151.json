@@ -1,25 +1,25 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-07T14:22:05Z",
+  "generated_at": "2026-12-08T14:02:09Z",
   "build": {
-    "build_id": "llama-windows-rocm-gfx1151-x64.zip@47826549624",
-    "artifact": "llama-b1401-windows-rocm-gfx1151-x64.zip",
+    "build_id": "llama-windows-rocm-gfx1151-x64.zip@48065968386",
+    "artifact": "llama-b1402-windows-rocm-gfx1151-x64.zip",
     "os": "windows",
     "gfx_family": "gfx1151",
     "gpu_targets": [
       "gfx1151"
     ],
-    "rocm_version": "10.4.0a20261207",
-    "upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-    "release_tag": "b1401",
+    "rocm_version": "10.4.0a20261208",
+    "upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+    "release_tag": "b1402",
     "hardware_validated": true,
     "hardware_gfx_target": "gfx1151",
-    "run_id": "47826549624",
+    "run_id": "48065968386",
     "run_attempt": "1",
     "runner_env": {
       "platform": "Windows-11-10.0.26200-SP0",
-      "machine_name": "X2-LA03-S05-D01",
+      "machine_name": "X2-LA03-S02-D06",
       "python": "3.12.10",
       "foreign_rocm_env_removed": {
         "HIP_PATH": "C:\\ROCm\\10.1.0\\Lib\\site-packages\\_rocm_sdk_devel"
@@ -66,12 +66,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 46,
+          "duration_ms": 31,
           "error": null,
           "details": {
             "missing": [],
             "files": 348,
-            "bytes": 452109327
+            "bytes": 452259554
           }
         },
         {
@@ -87,7 +87,7 @@
             "exists": true,
             "targets": 1,
             "min_bytes": 16777216,
-            "bytes": 86757376
+            "bytes": 86865408
           }
         },
         {
@@ -100,7 +100,7 @@
           "error": null,
           "details": {
             "binary": "ggml-hip.dll",
-            "bytes_scanned": 86757376,
+            "bytes_scanned": 86865408,
             "bundle_magic_count": 144,
             "expected_count": 1,
             "present_count": 1,
@@ -124,7 +124,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 92,
+          "duration_ms": 79,
           "error": null,
           "details": {
             "binaries_scanned": 73,
@@ -215,7 +215,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 766,
+          "duration_ms": 764,
           "error": null,
           "details": {
             "returncode": 0,
@@ -230,17 +230,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 61,
+          "duration_ms": 63,
           "error": null,
           "details": {
-            "archive_upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-            "expected_upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-            "archive_rocm_version": "10.4.0a20261207",
-            "expected_rocm_version": "10.4.0a20261207",
+            "archive_upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+            "expected_upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+            "archive_rocm_version": "10.4.0a20261208",
+            "expected_rocm_version": "10.4.0a20261208",
             "version_returncode": 0,
-            "version_output": "version: 1.1.1-dev (build 13069, commit aace1f594)\nbuilt with Clang 24.0.0 for Windows",
-            "binary_commit": "aace1f594",
-            "binary_build_number": 13069,
+            "version_output": "version: 1.1.1-dev (build 13096, commit 5f44d5c8e)\nbuilt with Clang 24.0.0 for Windows",
+            "binary_commit": "5f44d5c8e",
+            "binary_build_number": 13096,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -292,13 +292,13 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 147,
+          "duration_ms": 163,
           "error": null,
           "details": {
-            "expected_sha256": "4f29cc33d282e298193e83bcb7f1682682fc1efed8e0cbb2b9d839dca4a09047",
-            "expected_bytes": 201776080,
-            "sha256": "4f29cc33d282e298193e83bcb7f1682682fc1efed8e0cbb2b9d839dca4a09047",
-            "bytes": 201776080,
+            "expected_sha256": "fcf342df64edf8269fa67218f931dd7a9382b39d4c5d2e20a40e370e8fa1322f",
+            "expected_bytes": 201845215,
+            "sha256": "fcf342df64edf8269fa67218f931dd7a9382b39d4c5d2e20a40e370e8fa1322f",
+            "bytes": 201845215,
             "entries": 355,
             "missing": [],
             "not_executable": []
@@ -346,7 +346,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 16,
+          "duration_ms": 15,
           "error": null,
           "details": {
             "devices_selected": [
@@ -372,14 +372,14 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 625,
+          "duration_ms": 640,
           "error": null,
           "details": {
             "finish_reason": "stop",
-            "chars": 656,
-            "reasoning_chars": 625,
+            "chars": 659,
+            "reasoning_chars": 628,
             "answer_chars": 31,
-            "sample": "Okay, the user is asking for the capital of France in a single short paragraph. Let me think. I know that France's capital is Paris. But how to phrase this concisely?\n\nFirst, I need to make sure I'm not missing any other information. The capital is indeed Paris. So the answer is straightforward. I should mention the city and its significance. Maybe start with \"The capital of France is Paris.\" Then",
+            "sample": "Okay, the user is asking for the capital of France in a single short paragraph. Let me think. First, I need to recall the correct answer. France's capital is Paris. Now, how to phrase this in a concise way. Maybe start with \"The capital of France is Paris.\" Then add a bit more context if needed, like mentioning its role as the political center. But the user specified a short paragraph, so I should",
             "replacement_chars": 0
           }
         },
@@ -389,7 +389,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": false,
-          "duration_ms": 546,
+          "duration_ms": 578,
           "error": null,
           "details": {
             "prompt": "What is 2 + 2?",
@@ -407,10 +407,10 @@
           "duration_ms": 0,
           "error": null,
           "details": {
-            "reasoning_chars": 625,
+            "reasoning_chars": 628,
             "answer_chars": 31,
             "finish_reason": "stop",
-            "reasoning_sample": "Okay, the user is asking for the capital of France in a single short paragraph. Let me think. I know that France's capital is Paris. But how to phrase this concisely?\n\nFirst, I need to make sure I'm n",
+            "reasoning_sample": "Okay, the user is asking for the capital of France in a single short paragraph. Let me think. First, I need to recall the correct answer. France's capital is Paris. Now, how to phrase this in a concis",
             "answer_sample": "The capital of France is Paris."
           }
         },
@@ -420,11 +420,11 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 15,
+          "duration_ms": 0,
           "error": null,
           "details": {
-            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-73y56fon\\x",
-            "modules_loaded": 62,
+            "archive_dir": "C:\\actions-runner-01\\_work\\_temp\\tier1-uavvt6r7\\x",
+            "modules_loaded": 63,
             "rocm_libraries_loaded": [
               "amd_comgr.dll",
               "amdhip64_7.dll",
@@ -476,14 +476,14 @@
     ]
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20261207",
-    "llamacpp_commit": "aace1f59402c58ada651eb08b736b2edaac597d0",
-    "binary_reports_commit": "aace1f594",
-    "binary_reports_build": 13069
+    "rocm_nightly": "10.4.0a20261208",
+    "llamacpp_commit": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+    "binary_reports_commit": "5f44d5c8e",
+    "binary_reports_build": 13096
   },
   "bundle": {
     "files": 348,
-    "bytes": 452109327,
+    "bytes": 452259554,
     "manifest": [
       [
         "LICENSE",
@@ -507,7 +507,7 @@
       ],
       [
         "ggml-hip.dll",
-        86757376
+        86865408
       ],
       [
         "ggml-rpc-server.exe",
@@ -515,7 +515,7 @@
       ],
       [
         "ggml-rpc.dll",
-        277504
+        278528
       ],
       [
         "ggml.dll",
@@ -527,11 +527,11 @@
       ],
       [
         "libhipblaslt.dll",
-        2825216
+        2834432
       ],
       [
         "libtensilelite-host.dll",
-        4883456
+        4900864
       ],
       [
         "llama-batched-bench-impl.dll",
@@ -563,7 +563,7 @@
       ],
       [
         "llama-common.dll",
-        9358336
+        9357312
       ],
       [
         "llama-completion-impl.dll",
@@ -719,7 +719,7 @@
       ],
       [
         "llama-server-impl.dll",
-        10306048
+        10314240
       ],
       [
         "llama-server.exe",
@@ -771,7 +771,7 @@
       ],
       [
         "rocblas.dll",
-        21483520
+        21485056
       ],
       [
         "rocm_kpack.dll",
@@ -783,7 +783,7 @@
       ],
       [
         ".kpack/blas_lib_gfx1151.kpack",
-        5553800
+        5560767
       ],
       [
         ".kpack/fft_lib_gfx1151.kpack",
@@ -807,7 +807,7 @@
       ],
       [
         ".kpack/solver_lib_gfx1151.kpack",
-        27752604
+        27751324
       ],
       [
         ".kpack/sparse_lib_gfx1151.kpack",
@@ -887,7 +887,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_BB_BB_HA_SAV_UA_Type_BB_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        4211
+        4212
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_BB_SB_HA_Bias_SAV_UA_Type_BS_HPA_Contraction_l_Ailk_Bjlk_Cijk_Dijk_gfx1151.co",
@@ -1103,7 +1103,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP0_Signed_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5259
+        5277
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP0_UnsignedBias8_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1111,7 +1111,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP0_UnsignedBias8_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5257
+        5276
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP1_Signed_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1119,7 +1119,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP1_Signed_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5109
+        5132
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP1_UnsignedBias8_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1127,7 +1127,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4B_BB_SABBG32x64x128_ZP1_UnsignedBias8_UA_Type_I4B_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5115
+        5132
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP0_Signed_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1135,7 +1135,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP0_Signed_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5030
+        5049
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP0_UnsignedBias8_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1143,7 +1143,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP0_UnsignedBias8_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5034
+        5050
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP1_Signed_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1151,7 +1151,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP1_Signed_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5284
+        5301
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP1_UnsignedBias8_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.co",
@@ -1159,7 +1159,7 @@
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I4H_HH_SABBG32x64x128_ZP1_UnsignedBias8_UA_Type_I4H_HPA_Contraction_l_Alik_Bljk_Cijk_Dijk_gfx1151.dat.zlib",
-        5303
+        5329
       ],
       [
         "hipblaslt/library/gfx1151/TensileLibrary_I8I8_I8I8_HA_SAV_UA_Type_I8I8_HPA_Contraction_l_Ailk_Bjlk_Cijk_Dijk_gfx1151.co",

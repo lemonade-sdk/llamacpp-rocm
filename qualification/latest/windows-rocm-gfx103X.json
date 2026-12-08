@@ -1,10 +1,10 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-07T14:22:05Z",
+  "generated_at": "2026-12-08T14:02:09Z",
   "build": {
-    "build_id": "llama-windows-rocm-gfx103X-x64.zip@47826549624",
-    "artifact": "llama-b1401-windows-rocm-gfx103X-x64.zip",
+    "build_id": "llama-windows-rocm-gfx103X-x64.zip@48065968386",
+    "artifact": "llama-b1402-windows-rocm-gfx103X-x64.zip",
     "os": "windows",
     "gfx_family": "gfx103X",
     "gpu_targets": [
@@ -13,12 +13,12 @@
       "gfx1032",
       "gfx1034"
     ],
-    "rocm_version": "10.4.0a20261207",
-    "upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-    "release_tag": "b1401",
+    "rocm_version": "10.4.0a20261208",
+    "upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+    "release_tag": "b1402",
     "hardware_validated": false,
     "hardware_gfx_target": null,
-    "run_id": "47826549624",
+    "run_id": "48065968386",
     "run_attempt": "1",
     "runner_env": null
   },
@@ -49,12 +49,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 125,
+          "duration_ms": 45,
           "error": null,
           "details": {
             "missing": [],
             "files": 1117,
-            "bytes": 1013787099
+            "bytes": 1014046909
           }
         },
         {
@@ -70,7 +70,7 @@
             "exists": true,
             "targets": 4,
             "min_bytes": 67108864,
-            "bytes": 227721728
+            "bytes": 227891200
           }
         },
         {
@@ -79,11 +79,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 4062,
+          "duration_ms": 3579,
           "error": null,
           "details": {
             "binary": "ggml-hip.dll",
-            "bytes_scanned": 227721728,
+            "bytes_scanned": 227891200,
             "bundle_magic_count": 144,
             "expected_count": 4,
             "present_count": 4,
@@ -225,14 +225,14 @@
           "duration_ms": 62,
           "error": null,
           "details": {
-            "archive_upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-            "expected_upstream_sha": "aace1f59402c58ada651eb08b736b2edaac597d0",
-            "archive_rocm_version": "10.4.0a20261207",
-            "expected_rocm_version": "10.4.0a20261207",
+            "archive_upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+            "expected_upstream_sha": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+            "archive_rocm_version": "10.4.0a20261208",
+            "expected_rocm_version": "10.4.0a20261208",
             "version_returncode": 0,
-            "version_output": "version: 1.1.1-dev (build 13069, commit aace1f594)\nbuilt with Clang 24.0.0 for Windows",
-            "binary_commit": "aace1f594",
-            "binary_build_number": 13069,
+            "version_output": "version: 1.1.1-dev (build 13096, commit 5f44d5c8e)\nbuilt with Clang 24.0.0 for Windows",
+            "binary_commit": "5f44d5c8e",
+            "binary_build_number": 13096,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -366,13 +366,13 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 389,
+          "duration_ms": 435,
           "error": null,
           "details": {
-            "expected_sha256": "fa6d77248e0cd37091f6d0862f7affc93045ac2dd59601bbbf75c9a80cf971bb",
-            "expected_bytes": 537519377,
-            "sha256": "fa6d77248e0cd37091f6d0862f7affc93045ac2dd59601bbbf75c9a80cf971bb",
-            "bytes": 537519377,
+            "expected_sha256": "7a4c7879a573c14eaabc9b0bb0c8228fa07954c970d1022df42919411cddba20",
+            "expected_bytes": 537696767,
+            "sha256": "7a4c7879a573c14eaabc9b0bb0c8228fa07954c970d1022df42919411cddba20",
+            "bytes": 537696767,
             "entries": 1120,
             "missing": [],
             "not_executable": []
@@ -400,14 +400,14 @@
     "hardware_validated": []
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20261207",
-    "llamacpp_commit": "aace1f59402c58ada651eb08b736b2edaac597d0",
-    "binary_reports_commit": "aace1f594",
-    "binary_reports_build": 13069
+    "rocm_nightly": "10.4.0a20261208",
+    "llamacpp_commit": "5f44d5c8e3d3fb5ab9b20ca8cdfa7c8d78875686",
+    "binary_reports_commit": "5f44d5c8e",
+    "binary_reports_build": 13096
   },
   "bundle": {
     "files": 1117,
-    "bytes": 1013787099,
+    "bytes": 1014046909,
     "manifest": [
       [
         "LICENSE",
@@ -431,7 +431,7 @@
       ],
       [
         "ggml-hip.dll",
-        227721728
+        227891200
       ],
       [
         "ggml-rpc-server.exe",
@@ -439,7 +439,7 @@
       ],
       [
         "ggml-rpc.dll",
-        277504
+        278528
       ],
       [
         "ggml.dll",
@@ -451,11 +451,11 @@
       ],
       [
         "libhipblaslt.dll",
-        2825216
+        2834432
       ],
       [
         "libtensilelite-host.dll",
-        4883456
+        4900864
       ],
       [
         "llama-batched-bench-impl.dll",
@@ -487,7 +487,7 @@
       ],
       [
         "llama-common.dll",
-        9358336
+        9357312
       ],
       [
         "llama-completion-impl.dll",
@@ -643,7 +643,7 @@
       ],
       [
         "llama-server-impl.dll",
-        10306048
+        10314240
       ],
       [
         "llama-server.exe",
@@ -695,7 +695,7 @@
       ],
       [
         "rocblas.dll",
-        21483520
+        21485056
       ],
       [
         "rocm_kpack.dll",
@@ -707,31 +707,31 @@
       ],
       [
         ".kpack/blas_lib_gfx1030.kpack",
-        4771785
+        4780392
       ],
       [
         ".kpack/blas_lib_gfx1031.kpack",
-        4771820
+        4780428
       ],
       [
         ".kpack/blas_lib_gfx1032.kpack",
-        4771747
+        4780337
       ],
       [
         ".kpack/blas_lib_gfx1033.kpack",
-        4771837
+        4780444
       ],
       [
         ".kpack/blas_lib_gfx1034.kpack",
-        4771841
+        4780445
       ],
       [
         ".kpack/blas_lib_gfx1035.kpack",
-        4771835
+        4780437
       ],
       [
         ".kpack/blas_lib_gfx1036.kpack",
-        4771802
+        4780407
       ],
       [
         ".kpack/fft_lib_gfx1030.kpack",
@@ -847,31 +847,31 @@
       ],
       [
         ".kpack/solver_lib_gfx1030.kpack",
-        29988162
+        29987324
       ],
       [
         ".kpack/solver_lib_gfx1031.kpack",
-        29988342
+        29987399
       ],
       [
         ".kpack/solver_lib_gfx1032.kpack",
-        29988236
+        29987413
       ],
       [
         ".kpack/solver_lib_gfx1033.kpack",
-        29988230
+        29987278
       ],
       [
         ".kpack/solver_lib_gfx1034.kpack",
-        29988337
+        29987431
       ],
       [
         ".kpack/solver_lib_gfx1035.kpack",
-        29988354
+        29987470
       ],
       [
         ".kpack/solver_lib_gfx1036.kpack",
-        29988312
+        29987421
       ],
       [
         ".kpack/sparse_lib_gfx1030.kpack",
