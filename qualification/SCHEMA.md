@@ -40,16 +40,16 @@ The dashboard's one regular fetch is `.../qualification/index.json`.
 
 ## One row per archive
 
-A release run builds twenty archives — Windows and Linux for each of the GPU
+A release run builds twenty-two archives — Windows and Linux for each of the GPU
 families gfx1151, gfx1152, gfx1153, gfx1150, gfx117X, gfx120X, gfx110X, gfx103X,
-gfx90a and gfx908 (see `families.py`) — and each is qualified on its own. Each
+gfx90a, gfx908, and gfx906 (see `families.py`) — and each is qualified on its own. Each
 one gets its own row, because an archive is what a user downloads and what a bug
 report names. Rows from the same run share `run_id`; group on it to show a run
 as a whole.
 
 Every archive the run was meant to build gets a row, including one whose build
 failed (see [Placeholder rows](#placeholder-rows)). A run therefore always has
-one row per family per operating system — twenty today.
+one row per family per operating system — twenty-two today.
 
 ## `build_id` and re-runs
 
@@ -426,6 +426,6 @@ separate number. It versions the record written by `aggregate.py` (`report.py`
 sets it), not `index.json`, so the two do not have to match and change
 independently.
 
-`index.json` grows by twenty rows per nightly, about seven thousand a year.
+`index.json` grows by twenty-two rows per nightly, about seven thousand a year.
 That is comfortable to poll for a long time, especially compressed. If it ever
 is not, older rows will move into per-month files under a new `schema_version`.
