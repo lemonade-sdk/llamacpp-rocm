@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Ubuntu-0078D6?logo=windows&logoColor=white" alt="Platform: Windows | Ubuntu" />
 </a>
 <a href="#-supported-devices" title="GPU targets">
-  <img src="https://img.shields.io/badge/GPU-gfx110X%20%7C%20gfx1150%20%7C%20gfx1151%20%7C%20gfx1152%20%7C%20gfx1153%20%7C%20gfx117X%20%7C%20gfx120X%20%7C%20gfx103X%20%7C%20gfx90a%20%7C%20gfx908%20%7C%20gfx906-00B04F?logo=amd&logoColor=white" alt="GPU Targets" />
+  <img src="https://img.shields.io/badge/GPU-gfx110X%20%7C%20gfx1150%20%7C%20gfx1151%20%7C%20gfx1152%20%7C%20gfx1153%20%7C%20gfx117X%20%7C%20gfx120X%20%7C%20gfx103X%20%7C%20gfx90c%20%7C%20gfx90a%20%7C%20gfx908%20%7C%20gfx906-00B04F?logo=amd&logoColor=white" alt="GPU Targets" />
 </a>
 
 
@@ -39,6 +39,7 @@ This build specifically targets the following GPU architectures:
 - **gfx120X** (RDNA4 GPUs: gfx1200, gfx1201) - includes AMD Radeon RX 9070 XT/9070 GRE/9070, RX 9060 XT/9060, RX 9050 and Radeon AI PRO R9700/R9700S/R9600/R9600D
 - **gfx110X** (RDNA3 GPUs: gfx1100, gfx1101, gfx1102, gfx1103) - includes AMD Radeon dGPUs: RX 7900 XTX/XT/GRE, RX 7800 XT, RX 7700 XT/7700, RX 7600 XT/7600, PRO W7900/W7800/W7700, PRO V710 and iGPUs: Radeon 780M/760M/740M
 - **gfx103X** (RDNA2 GPUs: gfx1030, gfx1031, gfx1032, gfx1034) - includes AMD Radeon dGPUs: RX 6900 XT, RX 6800 XT/6800, RX 6700 XT, PRO W6800, PRO V620. Discrete GPUs only; RDNA2 APUs such as gfx1033, gfx1035 and gfx1036 are not included
+- **gfx90c** (GCN5.0 GPU) - AMD Radeon Vega iGPUs on Ryzen 4000/5000/6000 series
 - **gfx90a** (CDNA2 GPU) - AMD Instinct MI250X/MI250/MI210
 - **gfx908** (CDNA GPU) - AMD Instinct MI100
 - **gfx906** (GCN5.1 GPU) - AMD Instinct MI50/MI60, Radeon VII, Radeon Pro VII
@@ -51,7 +52,7 @@ A GPU whose gfx target is listed above is covered even if its name is not.
 
 Our automated GitHub Actions workflow creates nightly builds for:
 - **Windows** and **Ubuntu** operating systems
-- **Multiple GPU targets**: `gfx1151`, `gfx1152`, `gfx1153`, `gfx1150`, `gfx117X`, `gfx110X`, `gfx120X`, `gfx103X`, `gfx90a`, `gfx908`, `gfx906`
+- **Multiple GPU targets**: `gfx1151`, `gfx1152`, `gfx1153`, `gfx1150`, `gfx117X`, `gfx110X`, `gfx120X`, `gfx103X`, `gfx90c`, `gfx90a`, `gfx908`, `gfx906`
 - **ROCm™ built-in** - complete runtime libraries included
 
 
@@ -65,6 +66,7 @@ Our automated GitHub Actions workflow creates nightly builds for:
 | **gfx117X** | [![Download Ubuntu gfx117X](https://img.shields.io/badge/Download-Ubuntu%20gfx117X-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx117X](https://img.shields.io/badge/Download-Windows%20gfx117X-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
 | **gfx120X** | [![Download Ubuntu gfx120X](https://img.shields.io/badge/Download-Ubuntu%20gfx120X-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx120X](https://img.shields.io/badge/Download-Windows%20gfx120X-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
 | **gfx103X** | [![Download Ubuntu gfx103X](https://img.shields.io/badge/Download-Ubuntu%20gfx103X-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx103X](https://img.shields.io/badge/Download-Windows%20gfx103X-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
+| **gfx90c** | [![Download Ubuntu gfx90c](https://img.shields.io/badge/Download-Ubuntu%20gfx90c-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx90c](https://img.shields.io/badge/Download-Windows%20gfx90c-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
 | **gfx90a** | [![Download Ubuntu gfx90a](https://img.shields.io/badge/Download-Ubuntu%20gfx90a-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx90a](https://img.shields.io/badge/Download-Windows%20gfx90a-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
 | **gfx908** | [![Download Ubuntu gfx908](https://img.shields.io/badge/Download-Ubuntu%20gfx908-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx908](https://img.shields.io/badge/Download-Windows%20gfx908-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
 | **gfx906** | [![Download Ubuntu gfx906](https://img.shields.io/badge/Download-Ubuntu%20gfx906-blue)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) | [![Download Windows gfx906](https://img.shields.io/badge/Download-Windows%20gfx906-green)](https://github.com/lemonade-sdk/llamacpp-rocm/releases/latest) |
