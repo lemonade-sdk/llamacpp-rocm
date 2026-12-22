@@ -175,6 +175,7 @@ Use the mapped architectures in `-DGPU_TARGETS`, not the tarball family name:
 | gfx1151 | `gfx1151` | Strix Halo |
 | gfx1152 | `gfx1152` | Krackan Point 1, Gorgon Point 2 |
 | gfx1153 | `gfx1153` | Krackan Point 2, Gorgon Point 3 |
+| gfx90c | `gfx90c` | Vega iGPUs on Ryzen 4000/5000/6000 series |
 | gfx90a | `gfx90a` | Instinct MI210 |
 | gfx908 | `gfx908` | Instinct MI100 |
 | gfx906 | `gfx906` | Instinct MI50, Radeon VII |

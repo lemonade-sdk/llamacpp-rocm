@@ -24,6 +24,7 @@ FAMILIES = {
     # Discrete RDNA2 only. The RDNA2 APUs (gfx1033, gfx1035, gfx1036) are not
     # compiled in, so a machine with one of those has no code in this archive.
     "gfx103X": ("gfx1030;gfx1031;gfx1032;gfx1034", "gfx103X-all"),
+    "gfx90c": ("gfx90c", "gfx90c"),
     "gfx90a": ("gfx90a", "gfx90a"),
     "gfx908": ("gfx908", "gfx908"),
     "gfx906": ("gfx906", "gfx906"),
