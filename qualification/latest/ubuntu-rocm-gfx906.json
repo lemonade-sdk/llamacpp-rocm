@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-23T14:17:27Z",
+  "generated_at": "2026-12-24T14:05:54Z",
   "build": {
-    "build_id": "llama-ubuntu-rocm-gfx906-x64.zip@51338854843",
-    "artifact": "llama-b1416-ubuntu-rocm-gfx906-x64.zip",
+    "build_id": "llama-ubuntu-rocm-gfx906-x64.zip@51590577719",
+    "artifact": "llama-b1417-ubuntu-rocm-gfx906-x64.zip",
     "os": "ubuntu",
     "gfx_family": "gfx906",
     "gpu_targets": [
       "gfx906"
     ],
-    "rocm_version": "10.4.0a20261223",
-    "upstream_sha": "70138320ccbce7c21f6a59cb34c2d01f786dbbbe",
-    "release_tag": "b1416",
+    "rocm_version": "10.4.0a20261224",
+    "upstream_sha": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+    "release_tag": "b1417",
     "hardware_validated": false,
     "hardware_gfx_target": null,
-    "run_id": "51338854843",
+    "run_id": "51590577719",
     "run_attempt": "1",
     "runner_env": null
   },
@@ -46,12 +46,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 2,
+          "duration_ms": 5,
           "error": null,
           "details": {
             "missing": [],
             "files": 354,
-            "bytes": 2642909583
+            "bytes": 2629643355
           }
         },
         {
@@ -67,7 +67,7 @@
             "exists": true,
             "targets": 1,
             "min_bytes": 16777216,
-            "bytes": 105590536
+            "bytes": 101125184
           }
         },
         {
@@ -76,11 +76,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1063,
+          "duration_ms": 1753,
           "error": null,
           "details": {
             "binary": "libggml-hip.so",
-            "bytes_scanned": 105590536,
+            "bytes_scanned": 101125184,
             "bundle_magic_count": 163,
             "expected_count": 1,
             "present_count": 1,
@@ -104,7 +104,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 62,
+          "duration_ms": 152,
           "error": null,
           "details": {
             "binaries_scanned": 135,
@@ -183,7 +183,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 130,
+          "duration_ms": 231,
           "error": null,
           "details": {
             "glibc_required": "2.34",
@@ -335,7 +335,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 59,
+          "duration_ms": 146,
           "error": null,
           "details": {
             "leaked": {},
@@ -348,7 +348,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 108,
+          "duration_ms": 147,
           "error": null,
           "details": {
             "returncode": 0,
@@ -363,17 +363,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 96,
+          "duration_ms": 133,
           "error": null,
           "details": {
-            "archive_upstream_sha": "70138320ccbce7c21f6a59cb34c2d01f786dbbbe",
-            "expected_upstream_sha": "70138320ccbce7c21f6a59cb34c2d01f786dbbbe",
-            "archive_rocm_version": "10.4.0a20261223",
-            "expected_rocm_version": "10.4.0a20261223",
+            "archive_upstream_sha": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+            "expected_upstream_sha": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+            "archive_rocm_version": "10.4.0a20261224",
+            "expected_rocm_version": "10.4.0a20261224",
             "version_returncode": 0,
-            "version_output": "version: 1.2.0-dev (build 13658, commit 70138320c)\nbuilt with Clang 24.0.0 for Linux",
-            "binary_commit": "70138320c",
-            "binary_build_number": 13658,
+            "version_output": "version: 1.2.0-dev (build 13689, commit 3eb48dc7e)\nbuilt with Clang 24.0.0 for Linux",
+            "binary_commit": "3eb48dc7e",
+            "binary_build_number": 13689,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -425,13 +425,13 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 957,
+          "duration_ms": 1110,
           "error": null,
           "details": {
-            "expected_sha256": "61b766a23be383ba4af660be45a30b74a322ceb2bba17fff0efa75aeacf843ad",
-            "expected_bytes": 681288523,
-            "sha256": "61b766a23be383ba4af660be45a30b74a322ceb2bba17fff0efa75aeacf843ad",
-            "bytes": 681288523,
+            "expected_sha256": "246cacf7c884c8dcc18314ee69f9e8faa157afc0ecb3d755a5cec8bea08ae210",
+            "expected_bytes": 679486424,
+            "sha256": "246cacf7c884c8dcc18314ee69f9e8faa157afc0ecb3d755a5cec8bea08ae210",
+            "bytes": 679486424,
             "entries": 358,
             "missing": [],
             "not_executable": []
@@ -453,14 +453,14 @@
     "hardware_validated": []
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20261223",
-    "llamacpp_commit": "70138320ccbce7c21f6a59cb34c2d01f786dbbbe",
-    "binary_reports_commit": "70138320c",
-    "binary_reports_build": 13658
+    "rocm_nightly": "10.4.0a20261224",
+    "llamacpp_commit": "3eb48dc7ea7bfedc76724ce88c37ac02825f268d",
+    "binary_reports_commit": "3eb48dc7e",
+    "binary_reports_build": 13689
   },
   "bundle": {
     "files": 354,
-    "bytes": 2642909583,
+    "bytes": 2629643355,
     "manifest": [
       [
         "LICENSE",
@@ -492,15 +492,15 @@
       ],
       [
         "libamdhip64.so",
-        7078408
+        7078440
       ],
       [
         "libamdhip64.so.7",
-        7078408
+        7078440
       ],
       [
         "libamdhip64.so.7.19.26512-0000000",
-        7078408
+        7078440
       ],
       [
         "libclang-cpp.so",
@@ -536,15 +536,15 @@
       ],
       [
         "libggml-hip.so",
-        105590536
+        101125184
       ],
       [
         "libggml-hip.so.1",
-        105590536
+        101125184
       ],
       [
         "libggml-hip.so.1.3.0",
-        105590536
+        101125184
       ],
       [
         "libggml-rpc.so",
@@ -560,15 +560,15 @@
       ],
       [
         "libggml.so",
-        46800
+        46832
       ],
       [
         "libggml.so.1",
-        46800
+        46832
       ],
       [
         "libggml.so.1.3.0",
-        46800
+        46832
       ],
       [
         "libhipblas.so",
@@ -596,23 +596,23 @@
       ],
       [
         "libhsa-runtime64.so",
-        4727864
+        4728944
       ],
       [
         "libhsa-runtime64.so.1",
-        4727864
+        4728944
       ],
       [
         "libhsa-runtime64.so.1.22.0",
-        4727864
+        4728944
       ],
       [
         "libllama-batched-bench-impl.so",
-        39536
+        39568
       ],
       [
         "libllama-bench-impl.so",
-        489800
+        489848
       ],
       [
         "libllama-cli-impl.so",
@@ -620,15 +620,15 @@
       ],
       [
         "libllama-common.so",
-        20949712
+        20967416
       ],
       [
         "libllama-common.so.1",
-        20949712
+        20967416
       ],
       [
         "libllama-common.so.1.2.0",
-        20949712
+        20967416
       ],
       [
         "libllama-completion-impl.so",
@@ -640,7 +640,7 @@
       ],
       [
         "libllama-perplexity-impl.so",
-        155320
+        155448
       ],
       [
         "libllama-quantize-impl.so",
@@ -648,19 +648,19 @@
       ],
       [
         "libllama-server-impl.so",
-        22967944
+        22978040
       ],
       [
         "libllama.so",
-        6075576
+        6079712
       ],
       [
         "libllama.so.1",
-        6075576
+        6079712
       ],
       [
         "libllama.so.1.2.0",
-        6075576
+        6079712
       ],
       [
         "libmtmd.so",
@@ -760,15 +760,15 @@
       ],
       [
         "librocprofiler-register.so",
-        986648
+        992728
       ],
       [
         "librocprofiler-register.so.0",
-        986648
+        992728
       ],
       [
         "librocprofiler-register.so.0.7.0",
-        986648
+        992728
       ],
       [
         "librocroller.so",
@@ -808,15 +808,15 @@
       ],
       [
         "libtensilelite-host.so",
-        7952856
+        7963448
       ],
       [
         "libtensilelite-host.so.1",
-        7952856
+        7963448
       ],
       [
         "libtensilelite-host.so.1.0",
-        7952856
+        7963448
       ],
       [
         "llama",
@@ -824,7 +824,7 @@
       ],
       [
         "llama-batched",
-        41168
+        41200
       ],
       [
         "llama-batched-bench",
@@ -860,11 +860,11 @@
       ],
       [
         "llama-embedding",
-        54984
+        55032
       ],
       [
         "llama-eval-callback",
-        32976
+        33008
       ],
       [
         "llama-export-lora",
@@ -900,11 +900,11 @@
       ],
       [
         "llama-idle",
-        34504
+        34600
       ],
       [
         "llama-imatrix",
-        291432
+        291480
       ],
       [
         "llama-llava-cli",
@@ -912,11 +912,11 @@
       ],
       [
         "llama-lookahead",
-        50544
+        50592
       ],
       [
         "llama-lookup",
-        44936
+        44968
       ],
       [
         "llama-lookup-create",
@@ -936,7 +936,7 @@
       ],
       [
         "llama-mtmd-cli",
-        82792
+        82824
       ],
       [
         "llama-mtmd-debug",
@@ -944,11 +944,11 @@
       ],
       [
         "llama-parallel",
-        66272
+        66304
       ],
       [
         "llama-passkey",
-        43472
+        43504
       ],
       [
         "llama-perplexity",
@@ -968,11 +968,11 @@
       ],
       [
         "llama-results",
-        41792
+        41824
       ],
       [
         "llama-retrieval",
-        56696
+        56728
       ],
       [
         "llama-server",
@@ -988,11 +988,11 @@
       ],
       [
         "llama-speculative",
-        74904
+        74952
       ],
       [
         "llama-speculative-simple",
-        46600
+        46616
       ],
       [
         "llama-tokenize",
@@ -1024,7 +1024,7 @@
       ],
       [
         ".kpack/rccl_lib_gfx906.kpack",
-        19002210
+        19002206
       ],
       [
         ".kpack/rocalution_lib_gfx906.kpack",
