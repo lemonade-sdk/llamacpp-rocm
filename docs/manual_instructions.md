@@ -78,7 +78,6 @@ cmake .. -G Ninja ^
   -DCMAKE_C_COMPILER="C:\opt\rocm\lib\llvm\bin\clang.exe" ^
   -DCMAKE_CXX_COMPILER="C:\opt\rocm\lib\llvm\bin\clang++.exe" ^
   -DCMAKE_CXX_FLAGS="-IC:\opt\rocm\include" ^
-  -DCMAKE_CROSSCOMPILING=ON ^
   -DCMAKE_BUILD_TYPE=Release ^
   -DGPU_TARGETS="gfx1151" ^
   -DBUILD_SHARED_LIBS=ON ^
@@ -90,8 +89,7 @@ cmake .. -G Ninja ^
   -DGGML_HIP_ROCWMMA_FATTN=OFF ^
   -DLLAMA_BUILD_BORINGSSL=ON ^
   -DGGML_NATIVE=OFF ^
-  -DGGML_STATIC=OFF ^
-  -DCMAKE_SYSTEM_NAME=Windows
+  -DGGML_STATIC=OFF
 
 cmake --build . -j %NUMBER_OF_PROCESSORS%
 ```
@@ -139,7 +137,6 @@ cmake .. -G Ninja \
   -DCMAKE_C_COMPILER=/opt/rocm/llvm/bin/clang \
   -DCMAKE_CXX_COMPILER=/opt/rocm/llvm/bin/clang++ \
   -DCMAKE_CXX_FLAGS="-I/opt/rocm/include" \
-  -DCMAKE_CROSSCOMPILING=ON \
   -DCMAKE_BUILD_TYPE=Release \
   -DGPU_TARGETS="gfx1151" \
   -DBUILD_SHARED_LIBS=ON \
@@ -151,8 +148,7 @@ cmake .. -G Ninja \
   -DGGML_HIP_ROCWMMA_FATTN=OFF \
   -DLLAMA_BUILD_BORINGSSL=ON \
   -DGGML_NATIVE=OFF \
-  -DGGML_STATIC=OFF \
-  -DCMAKE_SYSTEM_NAME=Linux
+  -DGGML_STATIC=OFF
 
 cmake --build . -j $(nproc)
 ```
