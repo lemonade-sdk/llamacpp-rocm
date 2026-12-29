@@ -1,22 +1,22 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2026-12-28T14:02:35Z",
+  "generated_at": "2026-12-29T14:07:57Z",
   "build": {
-    "build_id": "llama-windows-rocm-gfx120X-x64.zip@52300741773",
-    "artifact": "llama-b1421-windows-rocm-gfx120X-x64.zip",
+    "build_id": "llama-windows-rocm-gfx120X-x64.zip@52526414117",
+    "artifact": "llama-b1422-windows-rocm-gfx120X-x64.zip",
     "os": "windows",
     "gfx_family": "gfx120X",
     "gpu_targets": [
       "gfx1200",
       "gfx1201"
     ],
-    "rocm_version": "10.4.0a20261228",
-    "upstream_sha": "7bda1fc7d53a33c32e48bb8c7b800ef1b99ef9df",
-    "release_tag": "b1421",
+    "rocm_version": "10.4.0a20261229",
+    "upstream_sha": "3234c400b5191de9bab75da54f77ef7c700f6f34",
+    "release_tag": "b1422",
     "hardware_validated": false,
     "hardware_gfx_target": null,
-    "run_id": "52300741773",
+    "run_id": "52526414117",
     "run_attempt": "1",
     "runner_env": null
   },
@@ -47,12 +47,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 32,
+          "duration_ms": 47,
           "error": null,
           "details": {
             "missing": [],
             "files": 918,
-            "bytes": 992350125
+            "bytes": 992559533
           }
         },
         {
@@ -68,7 +68,7 @@
             "exists": true,
             "targets": 2,
             "min_bytes": 33554432,
-            "bytes": 225673728
+            "bytes": 225829888
           }
         },
         {
@@ -77,11 +77,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 2609,
+          "duration_ms": 3375,
           "error": null,
           "details": {
             "binary": "ggml-hip.dll",
-            "bytes_scanned": 225673728,
+            "bytes_scanned": 225829888,
             "bundle_magic_count": 163,
             "expected_count": 2,
             "present_count": 2,
@@ -108,7 +108,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 202,
+          "duration_ms": 125,
           "error": null,
           "details": {
             "binaries_scanned": 73,
@@ -199,11 +199,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1141,
+          "duration_ms": 171,
           "error": null,
           "details": {
             "returncode": 0,
-            "help_bytes": 67259,
+            "help_bytes": 67749,
             "flags_checked": 16,
             "flags_missing": []
           }
@@ -214,17 +214,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 62,
+          "duration_ms": 61,
           "error": null,
           "details": {
-            "archive_upstream_sha": "7bda1fc7d53a33c32e48bb8c7b800ef1b99ef9df",
-            "expected_upstream_sha": "7bda1fc7d53a33c32e48bb8c7b800ef1b99ef9df",
-            "archive_rocm_version": "10.4.0a20261228",
-            "expected_rocm_version": "10.4.0a20261228",
+            "archive_upstream_sha": "3234c400b5191de9bab75da54f77ef7c700f6f34",
+            "expected_upstream_sha": "3234c400b5191de9bab75da54f77ef7c700f6f34",
+            "archive_rocm_version": "10.4.0a20261229",
+            "expected_rocm_version": "10.4.0a20261229",
             "version_returncode": 0,
-            "version_output": "version: 1.2.0-dev (build 13753, commit 7bda1fc7d)\nbuilt with Clang 24.0.0 for Windows",
-            "binary_commit": "7bda1fc7d",
-            "binary_build_number": 13753,
+            "version_output": "version: 1.2.0-dev (build 13800, commit 3234c400b)\nbuilt with Clang 24.0.0 for Windows",
+            "binary_commit": "3234c400b",
+            "binary_build_number": 13800,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -238,7 +238,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 15,
+          "duration_ms": 0,
           "error": null,
           "details": {
             "per_target": {
@@ -299,13 +299,13 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 611,
+          "duration_ms": 582,
           "error": null,
           "details": {
-            "expected_sha256": "a4da543a68aca36c5a768d5c8af6d3fd0afa223764dd8e47acd24998524423dd",
-            "expected_bytes": 607379744,
-            "sha256": "a4da543a68aca36c5a768d5c8af6d3fd0afa223764dd8e47acd24998524423dd",
-            "bytes": 607379744,
+            "expected_sha256": "1536c48b7297fd3a1366c40d26d5669f8caacd4b11588f1546c496fd93f73276",
+            "expected_bytes": 607325038,
+            "sha256": "1536c48b7297fd3a1366c40d26d5669f8caacd4b11588f1546c496fd93f73276",
+            "bytes": 607325038,
             "entries": 925,
             "missing": [],
             "not_executable": []
@@ -329,14 +329,14 @@
     "hardware_validated": []
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20261228",
-    "llamacpp_commit": "7bda1fc7d53a33c32e48bb8c7b800ef1b99ef9df",
-    "binary_reports_commit": "7bda1fc7d",
-    "binary_reports_build": 13753
+    "rocm_nightly": "10.4.0a20261229",
+    "llamacpp_commit": "3234c400b5191de9bab75da54f77ef7c700f6f34",
+    "binary_reports_commit": "3234c400b",
+    "binary_reports_build": 13800
   },
   "bundle": {
     "files": 918,
-    "bytes": 992350125,
+    "bytes": 992559533,
     "manifest": [
       [
         "LICENSE",
@@ -360,7 +360,7 @@
       ],
       [
         "ggml-hip.dll",
-        225673728
+        225829888
       ],
       [
         "ggml-rpc-server.exe",
@@ -384,7 +384,7 @@
       ],
       [
         "libtensilelite-host.dll",
-        5045760
+        5036032
       ],
       [
         "llama-batched-bench-impl.dll",
@@ -408,7 +408,7 @@
       ],
       [
         "llama-cli-impl.dll",
-        3632640
+        3639296
       ],
       [
         "llama-cli.exe",
@@ -416,7 +416,7 @@
       ],
       [
         "llama-common.dll",
-        9394176
+        9409536
       ],
       [
         "llama-completion-impl.dll",
@@ -516,7 +516,7 @@
       ],
       [
         "llama-lookup.exe",
-        62464
+        61952
       ],
       [
         "llama-minicpmv-cli.exe",
@@ -572,7 +572,7 @@
       ],
       [
         "llama-server-impl.dll",
-        10876416
+        10883584
       ],
       [
         "llama-server.exe",
@@ -608,15 +608,15 @@
       ],
       [
         "llama.dll",
-        4959744
+        4988416
       ],
       [
         "llama.exe",
-        3711488
+        3716608
       ],
       [
         "mtmd.dll",
-        3984896
+        3985408
       ],
       [
         "origami.dll",
