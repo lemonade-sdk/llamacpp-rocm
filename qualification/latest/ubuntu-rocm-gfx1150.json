@@ -1,21 +1,21 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2027-01-01T19:04:42Z",
+  "generated_at": "2027-01-02T14:26:25Z",
   "build": {
-    "build_id": "llama-ubuntu-rocm-gfx1150-x64.zip@53142208028",
+    "build_id": "llama-ubuntu-rocm-gfx1150-x64.zip@53301039481",
     "artifact": "llama-ubuntu-rocm-gfx1150-x64.zip",
     "os": "ubuntu",
     "gfx_family": "gfx1150",
     "gpu_targets": [
       "gfx1150"
     ],
-    "rocm_version": "10.4.0a20270101",
-    "upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
+    "rocm_version": "10.4.0a20270102",
+    "upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
     "release_tag": null,
     "hardware_validated": false,
     "hardware_gfx_target": null,
-    "run_id": "53142208028",
+    "run_id": "53301039481",
     "run_attempt": "1",
     "runner_env": null
   },
@@ -46,12 +46,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 5,
+          "duration_ms": 2,
           "error": null,
           "details": {
             "missing": [],
             "files": 409,
-            "bytes": 2661119933
+            "bytes": 2661964410
           }
         },
         {
@@ -67,7 +67,7 @@
             "exists": true,
             "targets": 1,
             "min_bytes": 16777216,
-            "bytes": 122709240
+            "bytes": 122985176
           }
         },
         {
@@ -76,11 +76,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1956,
+          "duration_ms": 1100,
           "error": null,
           "details": {
             "binary": "libggml-hip.so",
-            "bytes_scanned": 122709240,
+            "bytes_scanned": 122985176,
             "bundle_magic_count": 163,
             "expected_count": 1,
             "present_count": 1,
@@ -104,7 +104,7 @@
           "tier": "tier0",
           "status": "fail",
           "gating": true,
-          "duration_ms": 133,
+          "duration_ms": 58,
           "error": "2 binary/binaries need libraries that are neither in the archive nor part of the base system: libMLIR.so.24.0git",
           "details": {
             "binaries_scanned": 135,
@@ -190,7 +190,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 212,
+          "duration_ms": 118,
           "error": null,
           "details": {
             "glibc_required": "2.34",
@@ -206,7 +206,7 @@
               "libamd_comgr.so.3.5.0": "2.27",
               "libamdhip64.so": "2.17",
               "libamdhip64.so.7": "2.17",
-              "libamdhip64.so.7.19.26523-0000000": "2.17",
+              "libamdhip64.so.7.19.26524-0000000": "2.17",
               "libclang-cpp.so": "2.14",
               "libclang-cpp.so.24.0git": "2.14",
               "libggml-base.so": "2.29",
@@ -342,7 +342,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 124,
+          "duration_ms": 56,
           "error": null,
           "details": {
             "leaked": {},
@@ -355,7 +355,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 141,
+          "duration_ms": 102,
           "error": null,
           "details": {
             "returncode": 0,
@@ -370,17 +370,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 125,
+          "duration_ms": 92,
           "error": null,
           "details": {
-            "archive_upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-            "expected_upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-            "archive_rocm_version": "10.4.0a20270101",
-            "expected_rocm_version": "10.4.0a20270101",
+            "archive_upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+            "expected_upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+            "archive_rocm_version": "10.4.0a20270102",
+            "expected_rocm_version": "10.4.0a20270102",
             "version_returncode": 0,
-            "version_output": "version: 1.3.0-dev (build 13885, commit 7f5d6806d)\nbuilt with Clang 24.0.0 for Linux",
-            "binary_commit": "7f5d6806d",
-            "binary_build_number": 13885,
+            "version_output": "version: 1.3.0-dev (build 13913, commit 38004c66c)\nbuilt with Clang 24.0.0 for Linux",
+            "binary_commit": "38004c66c",
+            "binary_build_number": 13913,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -444,14 +444,14 @@
     "hardware_validated": []
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20270101",
-    "llamacpp_commit": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-    "binary_reports_commit": "7f5d6806d",
-    "binary_reports_build": 13885
+    "rocm_nightly": "10.4.0a20270102",
+    "llamacpp_commit": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+    "binary_reports_commit": "38004c66c",
+    "binary_reports_build": 13913
   },
   "bundle": {
     "files": 409,
-    "bytes": 2661119933,
+    "bytes": 2661964410,
     "manifest": [
       [
         "LICENSE",
@@ -483,15 +483,15 @@
       ],
       [
         "libamdhip64.so",
-        7080680
+        7080648
       ],
       [
         "libamdhip64.so.7",
-        7080680
+        7080648
       ],
       [
-        "libamdhip64.so.7.19.26523-0000000",
-        7080680
+        "libamdhip64.so.7.19.26524-0000000",
+        7080648
       ],
       [
         "libclang-cpp.so",
@@ -503,15 +503,15 @@
       ],
       [
         "libggml-base.so",
-        985608
+        985640
       ],
       [
         "libggml-base.so.1",
-        985608
+        985640
       ],
       [
         "libggml-base.so.1.4.0",
-        985608
+        985640
       ],
       [
         "libggml-cpu.so",
@@ -527,15 +527,15 @@
       ],
       [
         "libggml-hip.so",
-        122709240
+        122985176
       ],
       [
         "libggml-hip.so.1",
-        122709240
+        122985176
       ],
       [
         "libggml-hip.so.1.4.0",
-        122709240
+        122985176
       ],
       [
         "libggml-rpc.so",
@@ -611,15 +611,15 @@
       ],
       [
         "libllama-common.so",
-        21033512
+        21037928
       ],
       [
         "libllama-common.so.1",
-        21033512
+        21037928
       ],
       [
         "libllama-common.so.1.3.0",
-        21033512
+        21037928
       ],
       [
         "libllama-completion-impl.so",
@@ -1019,7 +1019,7 @@
       ],
       [
         ".kpack/rocalution_lib_gfx1150.kpack",
-        1083494
+        1086915
       ],
       [
         ".kpack/solver_lib_gfx1150.kpack",

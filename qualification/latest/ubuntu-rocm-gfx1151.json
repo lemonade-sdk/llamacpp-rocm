@@ -1,25 +1,25 @@
 {
   "schema_version": 2,
   "kind": "qualification_record",
-  "generated_at": "2027-01-01T19:04:42Z",
+  "generated_at": "2027-01-02T14:26:25Z",
   "build": {
-    "build_id": "llama-ubuntu-rocm-gfx1151-x64.zip@53142208028",
+    "build_id": "llama-ubuntu-rocm-gfx1151-x64.zip@53301039481",
     "artifact": "llama-ubuntu-rocm-gfx1151-x64.zip",
     "os": "ubuntu",
     "gfx_family": "gfx1151",
     "gpu_targets": [
       "gfx1151"
     ],
-    "rocm_version": "10.4.0a20270101",
-    "upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
+    "rocm_version": "10.4.0a20270102",
+    "upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
     "release_tag": null,
     "hardware_validated": true,
     "hardware_gfx_target": "gfx1151",
-    "run_id": "53142208028",
+    "run_id": "53301039481",
     "run_attempt": "1",
     "runner_env": {
       "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
-      "machine_name": "X2-LA03-S03-D05",
+      "machine_name": "X2-LA03-S04-D06",
       "python": "3.12.16",
       "foreign_rocm_env_removed": {
         "LD_LIBRARY_PATH": "/mnt/scratch/actions-runner-01/_work/_tool/Python/3.12.16/x64/lib:/opt/xilinx/xrt/lib"
@@ -60,12 +60,12 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 175,
+          "duration_ms": 110,
           "error": null,
           "details": {
             "missing": [],
             "files": 412,
-            "bytes": 2684889219
+            "bytes": 2685734157
           }
         },
         {
@@ -81,7 +81,7 @@
             "exists": true,
             "targets": 1,
             "min_bytes": 16777216,
-            "bytes": 122702016
+            "bytes": 122977976
           }
         },
         {
@@ -90,11 +90,11 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 1973,
+          "duration_ms": 2084,
           "error": null,
           "details": {
             "binary": "libggml-hip.so",
-            "bytes_scanned": 122702016,
+            "bytes_scanned": 122977976,
             "bundle_magic_count": 163,
             "expected_count": 1,
             "present_count": 1,
@@ -118,7 +118,7 @@
           "tier": "tier0",
           "status": "fail",
           "gating": true,
-          "duration_ms": 128,
+          "duration_ms": 153,
           "error": "2 binary/binaries need libraries that are neither in the archive nor part of the base system: libMLIR.so.24.0git",
           "details": {
             "binaries_scanned": 135,
@@ -204,7 +204,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 210,
+          "duration_ms": 232,
           "error": null,
           "details": {
             "glibc_required": "2.34",
@@ -220,7 +220,7 @@
               "libamd_comgr.so.3.5.0": "2.27",
               "libamdhip64.so": "2.17",
               "libamdhip64.so.7": "2.17",
-              "libamdhip64.so.7.19.26523-0000000": "2.17",
+              "libamdhip64.so.7.19.26524-0000000": "2.17",
               "libclang-cpp.so": "2.14",
               "libclang-cpp.so.24.0git": "2.14",
               "libggml-base.so": "2.29",
@@ -356,7 +356,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 124,
+          "duration_ms": 147,
           "error": null,
           "details": {
             "leaked": {},
@@ -369,7 +369,7 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 141,
+          "duration_ms": 150,
           "error": null,
           "details": {
             "returncode": 0,
@@ -384,17 +384,17 @@
           "tier": "tier0",
           "status": "pass",
           "gating": true,
-          "duration_ms": 124,
+          "duration_ms": 134,
           "error": null,
           "details": {
-            "archive_upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-            "expected_upstream_sha": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-            "archive_rocm_version": "10.4.0a20270101",
-            "expected_rocm_version": "10.4.0a20270101",
+            "archive_upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+            "expected_upstream_sha": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+            "archive_rocm_version": "10.4.0a20270102",
+            "expected_rocm_version": "10.4.0a20270102",
             "version_returncode": 0,
-            "version_output": "version: 1.3.0-dev (build 13885, commit 7f5d6806d)\nbuilt with Clang 24.0.0 for Linux",
-            "binary_commit": "7f5d6806d",
-            "binary_build_number": 13885,
+            "version_output": "version: 1.3.0-dev (build 13913, commit 38004c66c)\nbuilt with Clang 24.0.0 for Linux",
+            "binary_commit": "38004c66c",
+            "binary_build_number": 13913,
             "compared": [
               "archive commit",
               "archive ROCm version",
@@ -510,7 +510,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": true,
-          "duration_ms": 520,
+          "duration_ms": 514,
           "error": null,
           "details": {
             "finish_reason": "stop",
@@ -527,7 +527,7 @@
           "tier": "tier1",
           "status": "pass",
           "gating": false,
-          "duration_ms": 435,
+          "duration_ms": 436,
           "error": null,
           "details": {
             "prompt": "What is 2 + 2?",
@@ -561,7 +561,7 @@
           "duration_ms": 1,
           "error": null,
           "details": {
-            "archive_dir": "/mnt/scratch/actions-runner-01/_work/_temp/tier1-zo9svjoq/x",
+            "archive_dir": "/mnt/scratch/actions-runner-01/_work/_temp/tier1-liadb2hw/x",
             "modules_loaded": 43,
             "rocm_libraries_loaded": [
               "libamd_comgr.so.3",
@@ -628,14 +628,14 @@
     ]
   },
   "versions": {
-    "rocm_nightly": "10.4.0a20270101",
-    "llamacpp_commit": "7f5d6806daf908a21f9ce87afc5ef23eb6e5086e",
-    "binary_reports_commit": "7f5d6806d",
-    "binary_reports_build": 13885
+    "rocm_nightly": "10.4.0a20270102",
+    "llamacpp_commit": "38004c66c115636ed1c281e4f0d941f1da4bd963",
+    "binary_reports_commit": "38004c66c",
+    "binary_reports_build": 13913
   },
   "bundle": {
     "files": 412,
-    "bytes": 2684889219,
+    "bytes": 2685734157,
     "manifest": [
       [
         "LICENSE",
@@ -667,15 +667,15 @@
       ],
       [
         "libamdhip64.so",
-        7080680
+        7080648
       ],
       [
         "libamdhip64.so.7",
-        7080680
+        7080648
       ],
       [
-        "libamdhip64.so.7.19.26523-0000000",
-        7080680
+        "libamdhip64.so.7.19.26524-0000000",
+        7080648
       ],
       [
         "libclang-cpp.so",
@@ -687,15 +687,15 @@
       ],
       [
         "libggml-base.so",
-        985608
+        985640
       ],
       [
         "libggml-base.so.1",
-        985608
+        985640
       ],
       [
         "libggml-base.so.1.4.0",
-        985608
+        985640
       ],
       [
         "libggml-cpu.so",
@@ -711,15 +711,15 @@
       ],
       [
         "libggml-hip.so",
-        122702016
+        122977976
       ],
       [
         "libggml-hip.so.1",
-        122702016
+        122977976
       ],
       [
         "libggml-hip.so.1.4.0",
-        122702016
+        122977976
       ],
       [
         "libggml-rpc.so",
@@ -795,15 +795,15 @@
       ],
       [
         "libllama-common.so",
-        21033512
+        21037928
       ],
       [
         "libllama-common.so.1",
-        21033512
+        21037928
       ],
       [
         "libllama-common.so.1.3.0",
-        21033512
+        21037928
       ],
       [
         "libllama-completion-impl.so",
@@ -1203,11 +1203,11 @@
       ],
       [
         ".kpack/rccl_lib_gfx1151.kpack",
-        20332735
+        20332734
       ],
       [
         ".kpack/rocalution_lib_gfx1151.kpack",
-        1086675
+        1090486
       ],
       [
         ".kpack/solver_lib_gfx1151.kpack",
